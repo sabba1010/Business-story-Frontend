@@ -64,18 +64,6 @@ export default function AccountPage() {
     }
   };
 
-  const quickDemoLogin = async (email, password) => {
-    setSubmitting(true);
-    try {
-      const loggedUser = await login(email, password);
-      if (loggedUser.role === 'admin') navigate('/admin');
-    } catch (err) {
-      showToast(err.response?.data?.message || 'Demo login failed', 'error');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   if (!user) {
     return (
       <div className="max-w-md mx-auto px-4 py-12">
@@ -137,26 +125,6 @@ export default function AccountPage() {
             </button>
           </form>
 
-          {/* 1-Click Demo Credentials for Testing */}
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="text-[11px] font-bold text-slate-400 uppercase text-center">
-              Quick Demo Access (1-Click)
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => quickDemoLogin('demo@techpulse.com.bd', 'user123')}
-                className="py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-[#F05A28] border border-transparent text-xs font-bold cursor-pointer"
-              >
-                👤 Demo Customer
-              </button>
-              <button
-                onClick={() => quickDemoLogin('admin@businessstorybd.com', 'admin123')}
-                className="py-2 px-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold cursor-pointer"
-              >
-                🛡️ Admin Panel
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     );

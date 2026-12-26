@@ -55,7 +55,7 @@ function downloadCsv(filename, rows) {
 }
 
 export default function AdminPage() {
-  const { user, login, showToast } = useApp();
+  const { user, showToast } = useApp();
 
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(false);
@@ -260,17 +260,9 @@ export default function AdminPage() {
         <p className="text-sm text-slate-500">
           Sign in with an Admin account to manage products, product SEO, inventory, orders, coupons, and branches for businessstorybd.com.
         </p>
-        <div className="flex justify-center gap-3">
-          <button
-            onClick={() => login('admin@businessstorybd.com', 'admin123')}
-            className="px-6 py-3 rounded-xl bg-[#F05A28] hover:bg-[#d94a1c] text-white font-bold text-sm cursor-pointer shadow-lg shadow-orange-500/25"
-          >
-            1-Click Demo Admin Login
-          </button>
-          <Link to="/account" className="px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 font-bold text-sm">
-            Account Login
-          </Link>
-        </div>
+        <Link to="/account" className="inline-block px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 font-bold text-sm">
+          Admin Account Login
+        </Link>
       </div>
     );
   }

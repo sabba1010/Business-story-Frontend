@@ -63,7 +63,7 @@ export default function TrackOrderPage() {
             type="text"
             value={orderId}
             onChange={(e) => setOrderId(e.target.value)}
-            placeholder="e.g. TP-2026-10001"
+            placeholder="Enter your Order ID"
             className="flex-1 px-4 py-3 rounded-xl bg-white text-slate-900 text-sm font-bold outline-none"
           />
           <button
@@ -74,15 +74,6 @@ export default function TrackOrderPage() {
           </button>
         </form>
 
-        <div className="text-xs text-slate-400">
-          Try sample demo order:{' '}
-          <button
-            onClick={() => setSearchParams({ id: 'TP-2026-10001' })}
-            className="text-[#EF4A23] font-bold underline cursor-pointer"
-          >
-            TP-2026-10001
-          </button>
-        </div>
       </div>
 
       {loading && <div className="text-center py-8 text-sm text-slate-500">Checking live order status...</div>}

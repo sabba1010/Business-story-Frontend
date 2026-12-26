@@ -285,7 +285,7 @@ export default function HomePage() {
                   type="text"
                   value={trackInput}
                   onChange={(e) => setTrackInput(e.target.value)}
-                  placeholder="TP-2026-10001"
+                  placeholder="Enter your Order ID"
                   className="w-full h-10 px-4 rounded-full border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-medium outline-none focus:ring-2 focus:ring-[#E8502A]/40 focus:border-[#E8502A] transition"
                 />
                 <button
