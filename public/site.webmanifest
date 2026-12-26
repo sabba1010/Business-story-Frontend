@@ -1,0 +1,21 @@
+{
+  "name": "Business Story BD — Tech & Computer Store",
+  "short_name": "Business Story BD",
+  "description": "Official laptops, gaming PCs, RTX graphics cards, components & custom PC builds in Bangladesh — businessstorybd.com",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06101B",
+  "theme_color": "#06101B",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/logo-business-story-bd.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

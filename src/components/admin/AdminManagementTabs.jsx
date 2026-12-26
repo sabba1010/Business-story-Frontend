@@ -1,0 +1,583 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Download,
+  Send,
+  Trash2,
+  Star,
+  Plus,
+  CheckCircle2,
+  ExternalLink,
+  MapPin,
+  Tag,
+  Shield,
+} from 'lucide-react';
+import { formatBDT } from '../../utils/format';
+
+// ==================== 1. USERS & ROLES TAB ====================
+export function AdminUsersTab({ users, onChangeRole, onExportCsv }) {
+  const [search, setSearch] = useState('');
+  const filtered = users.filter((u) => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return (
+      (u.name || '').toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q) ||
+      (u.phone || '').toLowerCase().includes(q)
+    );
+  });
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search customer name, email, phone..."
+          className="flex-1 min-w-[220px] max-w-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
+        />
+        <button
+          onClick={() => onExportCsv(filtered)}
+          className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-[#EF4A23] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+        >
+          <Download className="w-3.5 h-3.5" /> Export Customers CSV
+        </button>
+      </div>
+
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+        <table className="w-full min-w-[780px] text-left text-xs">
+          <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase">
+            <tr>
+              <th className="p-3.5">User</th>
+              <th className="p-3.5">Contact &amp; City</th>
+              <th className="p-3.5">Orders</th>
+              <th className="p-3.5">Total Spent</th>
+              <th className="p-3.5">Joined</th>
+              <th className="p-3.5">Role</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            {filtered.map((u) => (
+              <tr key={u._id}>
+                <td className="p-3.5">
+                  <div className="font-bold">{u.name}</div>
+                  <div className="text-[11px] text-slate-400">{u.email}</div>
+                </td>
+                <td className="p-3.5">
+                  <div>{u.phone || '—'}</div>
+                  <div className="text-[11px] text-slate-400">{u.city || 'Dhaka'}</div>
+                </td>
+                <td className="p-3.5 font-bold">{u.orderCount || 0}</td>
+                <td className="p-3.5 font-extrabold text-[#EF4A23]">{formatBDT(u.totalSpent || 0)}</td>
+                <td className="p-3.5 text-slate-500">{new Date(u.createdAt).toLocaleDateString()}</td>
+                <td className="p-3.5">
+                  <div className="inline-flex items-center gap-1.5">
+                    <Shield className={`w-3.5 h-3.5 ${u.role === 'admin' ? 'text-emerald-500' : 'text-slate-400'}`} />
+                    <select
+                      value={u.role}
+                      onChange={(e) => onChangeRole(u._id, e.target.value)}
+                      className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold"
+                    >
+                      <option value="customer">Customer</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ==================== 2. Q&A & REVIEWS MODERATION TAB ====================
+export function AdminFeedbackTab({ questions, reviews, onAnswerQuestion, onDeleteQuestion, onDeleteReview }) {
+  const [subTab, setSubTab] = useState('questions');
+  const [drafts, setDrafts] = useState({});
+
+  return (
+    <div className="space-y-4">
+      <div className="flex gap-2">
+        <button
+          onClick={() => setSubTab('questions')}
+          className={`px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${subTab === 'questions' ? 'bg-[#EF4A23] text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
+            }`}
+        >
+          Customer Questions ({questions.length})
+        </button>
+        <button
+          onClick={() => setSubTab('reviews')}
+          className={`px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${subTab === 'reviews' ? 'bg-[#EF4A23] text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
+            }`}
+        >
+          Product Reviews ({reviews.length})
+        </button>
+      </div>
+
+      {subTab === 'questions' && (
+        <div className="space-y-3">
+          {questions.length === 0 ? (
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">
+              No customer questions yet.
+            </div>
+          ) : (
+            questions.map((q) => {
+              const unanswered = !q.answer?.trim();
+              const val = drafts[q._id] !== undefined ? drafts[q._id] : q.answer || '';
+              return (
+                <div
+                  key={q._id}
+                  className={`bg-white dark:bg-slate-900 rounded-2xl p-5 border space-y-3 ${unanswered ? 'border-amber-400 dark:border-amber-500/60' : 'border-slate-200 dark:border-slate-800'
+                    }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to={`/product/${q.productSlug}`}
+                          className="text-xs font-extrabold text-[#EF4A23] hover:underline"
+                        >
+                          {q.productName}
+                        </Link>
+                        {unanswered ? (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 text-[10px] font-extrabold">
+                            Needs Reply
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 text-[10px] font-extrabold">
+                            Answered
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-sm font-bold mt-1">Q: {q.question}</div>
+                      <div className="text-[11px] text-slate-400">Asked by {q.userName}</div>
+                    </div>
+                    <button
+                      onClick={() => onDeleteQuestion(q.productId, q._id)}
+                      className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+                      title="Delete question"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <input
+                      value={val}
+                      onChange={(e) => setDrafts((d) => ({ ...d, [q._id]: e.target.value }))}
+                      placeholder="Write official Business Story BD Specialist answer..."
+                      className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
+                    />
+                    <button
+                      onClick={() => onAnswerQuestion(q.productId, q._id, val)}
+                      className="px-4 py-2 rounded-xl bg-[#081621] hover:bg-[#EF4A23] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
+                    >
+                      <Send className="w-3.5 h-3.5" /> Save Answer
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {subTab === 'reviews' && (
+        <div className="space-y-3">
+          {reviews.length === 0 ? (
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">
+              No product reviews yet.
+            </div>
+          ) : (
+            reviews.map((r) => (
+              <div
+                key={r._id}
+                className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4"
+              >
+                <div className="space-y-1">
+                  <Link to={`/product/${r.productSlug}`} className="text-xs font-extrabold text-[#EF4A23] hover:underline">
+                    {r.productName}
+                  </Link>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-xs">{r.userName}</span>
+                    <span className="flex items-center text-amber-400">
+                      {Array.from({ length: r.rating }).map((_, i) => (
+                        <Star key={i} className="w-3 h-3 fill-current" />
+                      ))}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">{r.comment}</p>
+                </div>
+                <button
+                  onClick={() => onDeleteReview(r.productId, r._id)}
+                  className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer shrink-0"
+                  title="Delete review"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ==================== 3. COUPONS & OFFERS CRUD TAB ====================
+export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete }) {
+  const [form, setForm] = useState({
+    code: '',
+    title: '',
+    subtitle: '',
+    type: 'flat',
+    value: 500,
+    maxDiscount: 2000,
+    minOrder: 5000,
+    validUntil: '31 Dec 2026',
+    badge: 'SPECIAL',
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await onCreate(form);
+    setForm({
+      code: '',
+      title: '',
+      subtitle: '',
+      type: 'flat',
+      value: 500,
+      maxDiscount: 2000,
+      minOrder: 5000,
+      validUntil: '31 Dec 2026',
+      badge: 'SPECIAL',
+    });
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      {/* Create Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3 h-fit"
+      >
+        <h3 className="font-extrabold text-sm flex items-center gap-1.5">
+          <Tag className="w-4 h-4 text-[#EF4A23]" /> Create New Offer / Coupon
+        </h3>
+        <input
+          required
+          placeholder="Coupon Code (e.g. EID2026)"
+          value={form.code}
+          onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-extrabold uppercase"
+        />
+        <input
+          required
+          placeholder="Campaign Title"
+          value={form.title}
+          onChange={(e) => setForm({ ...form, title: e.target.value })}
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+        />
+        <input
+          placeholder="Short Subtitle"
+          value={form.subtitle}
+          onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+        />
+        <div className="grid grid-cols-2 gap-2.5">
+          <select
+            value={form.type}
+            onChange={(e) => setForm({ ...form, type: e.target.value })}
+            className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
+          >
+            <option value="flat">Flat (৳)</option>
+            <option value="percent">Percent (%)</option>
+            <option value="shipping">Free Shipping</option>
+          </select>
+          <input
+            type="number"
+            required
+            placeholder="Value"
+            value={form.value}
+            onChange={(e) => setForm({ ...form, value: Number(e.target.value) })}
+            className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+          />
+          <input
+            type="number"
+            placeholder="Min Order (৳)"
+            value={form.minOrder}
+            onChange={(e) => setForm({ ...form, minOrder: Number(e.target.value) })}
+            className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+          />
+          <input
+            type="number"
+            placeholder="Max Discount (৳)"
+            value={form.maxDiscount}
+            onChange={(e) => setForm({ ...form, maxDiscount: Number(e.target.value) })}
+            className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+          />
+        </div>
+        <button className="w-full py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+          <Plus className="w-4 h-4" /> Publish Live Coupon
+        </button>
+      </form>
+
+      {/* Active Coupons List */}
+      <div className="lg:col-span-8 space-y-3">
+        {coupons.map((c) => (
+          <div
+            key={c._id}
+            className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-lg bg-[#081621] text-[#EF4A23] text-xs font-extrabold">
+                  {c.code}
+                </span>
+                <span className="text-xs font-bold">{c.title}</span>
+              </div>
+              <div className="text-[11px] text-slate-500">
+                {c.type === 'percent' ? `${c.value}% off (max ${formatBDT(c.maxDiscount)})` : c.type === 'shipping' ? 'Free Delivery' : `Flat ${formatBDT(c.value)} off`} • Min Order: {formatBDT(c.minOrder)} • Used: <strong>{c.usageCount || 0}×</strong>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => onToggleActive(c._id, !c.active)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${c.active
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                  }`}
+              >
+                {c.active ? 'Active' : 'Paused'}
+              </button>
+              <button
+                onClick={() => onDelete(c._id)}
+                className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ==================== 4. BRANCHES MANAGER TAB ====================
+export function AdminBranchesTab({ branches, onCreate, onToggleActive, onDelete }) {
+  const [form, setForm] = useState({
+    name: '',
+    city: 'Dhaka',
+    address: '',
+    phone: '09678-002003',
+    hours: '10:00 AM – 8:30 PM',
+    badge: 'New Branch',
+    servicesText: 'PC Assembly Lab, Express Pickup, Warranty Support',
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await onCreate({
+      name: form.name,
+      city: form.city,
+      address: form.address,
+      phone: form.phone,
+      hours: form.hours,
+      badge: form.badge,
+      services: form.servicesText.split(',').map((s) => s.trim()).filter(Boolean),
+    });
+    setForm({
+      name: '',
+      city: 'Dhaka',
+      address: '',
+      phone: '09678-002003',
+      hours: '10:00 AM – 8:30 PM',
+      badge: 'New Branch',
+      servicesText: 'PC Assembly Lab, Express Pickup, Warranty Support',
+    });
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <form
+        onSubmit={handleSubmit}
+        className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3 h-fit"
+      >
+        <h3 className="font-extrabold text-sm flex items-center gap-1.5">
+          <MapPin className="w-4 h-4 text-[#EF4A23]" /> Add Store Branch
+        </h3>
+        <input
+          required
+          placeholder="Branch Name (e.g. Mirpur 10 Outlet)"
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+        />
+        <div className="grid grid-cols-2 gap-2.5">
+          <input
+            required
+            placeholder="City"
+            value={form.city}
+            onChange={(e) => setForm({ ...form, city: e.target.value })}
+            className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+          />
+          <input
+            placeholder="Badge"
+            value={form.badge}
+            onChange={(e) => setForm({ ...form, badge: e.target.value })}
+            className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+          />
+        </div>
+        <textarea
+          required
+          rows={2}
+          placeholder="Full Street Address"
+          value={form.address}
+          onChange={(e) => setForm({ ...form, address: e.target.value })}
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+        />
+        <input
+          required
+          placeholder="Phone Number"
+          value={form.phone}
+          onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+        />
+        <input
+          placeholder="Hours"
+          value={form.hours}
+          onChange={(e) => setForm({ ...form, hours: e.target.value })}
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+        />
+        <input
+          placeholder="Services (comma separated)"
+          value={form.servicesText}
+          onChange={(e) => setForm({ ...form, servicesText: e.target.value })}
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+        />
+        <button className="w-full py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+          <Plus className="w-4 h-4" /> Add Branch
+        </button>
+      </form>
+
+      <div className="lg:col-span-8 space-y-3">
+        {branches.map((b) => (
+          <div
+            key={b._id}
+            className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-start justify-between gap-4"
+          >
+            <div className="space-y-1 flex-1 min-w-[220px]">
+              <div className="flex items-center gap-2">
+                <span className="font-extrabold text-sm">{b.name}</span>
+                <span className="px-2 py-0.5 rounded-full bg-orange-500/10 text-[#EF4A23] text-[10px] font-bold">
+                  {b.city}
+                </span>
+              </div>
+              <div className="text-xs text-slate-500">{b.address}</div>
+              <div className="text-[11px] text-slate-400">{b.phone} • {b.hours}</div>
+              <div className="flex flex-wrap gap-1 pt-1">
+                {(b.services || []).map((s) => (
+                  <span key={s} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold">
+                    <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500" /> {s}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => onToggleActive(b._id, !b.active)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${b.active ? 'bg-emerald-500/15 text-emerald-600' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                  }`}
+              >
+                {b.active ? 'Open' : 'Hidden'}
+              </button>
+              <button
+                onClick={() => onDelete(b._id)}
+                className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ==================== 5. SAVED PC BUILDS TAB ====================
+export function AdminPcBuildsTab({ builds, onDelete }) {
+  if (builds.length === 0) {
+    return (
+      <div className="bg-white dark:bg-slate-900 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800 space-y-2">
+        <p className="text-sm font-bold">No saved customer PC builds yet.</p>
+        <p className="text-xs text-slate-500">
+          When customers click &ldquo;Save &amp; Share&rdquo; in the PC Builder, every configuration appears here.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {builds.map((b) => {
+        const compEntries = Object.entries(b.components || {}).flatMap(([slot, val]) => {
+          const list = Array.isArray(val) ? val : val ? [val] : [];
+          return list.map((item, idx) => ({ key: `${slot}-${idx}`, slot, item }));
+        });
+        const totalUnits = compEntries.reduce((s, e) => s + (e.item?.quantity || 1), 0);
+        return (
+          <div
+            key={b._id}
+            className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-[#081621] text-[#EF4A23] text-xs font-extrabold">
+                    {b.shareCode}
+                  </span>
+                  <span className="font-extrabold text-sm">{b.name}</span>
+                </div>
+                <div className="text-[11px] text-slate-400 mt-0.5">
+                  By {b.user?.name || 'Guest Builder'} • {totalUnits} units • Est. {b.estimatedWattage}W •{' '}
+                  {new Date(b.createdAt).toLocaleString()}
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="text-base font-extrabold text-[#EF4A23]">{formatBDT(b.totalPrice)}</div>
+                <Link
+                  to={`/pc-builder?build=${b.shareCode}`}
+                  className="px-3 py-1.5 rounded-xl bg-[#081621] text-white text-xs font-bold flex items-center gap-1"
+                >
+                  Open <ExternalLink className="w-3 h-3" />
+                </Link>
+                <button
+                  onClick={() => onDelete(b._id)}
+                  className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {compEntries.map(({ key, slot, item }) => (
+                <span
+                  key={key}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px]"
+                >
+                  <strong className="uppercase text-[#EF4A23]">{slot}:</strong> {item?.name}
+                  {(item?.quantity || 1) > 1 ? ` × ${item.quantity}` : ''}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+

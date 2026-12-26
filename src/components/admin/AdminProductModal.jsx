@@ -1,0 +1,931 @@
+import { useState, useEffect, useMemo } from 'react';
+import { X, Plus, Trash2, Save, Sparkles, Globe, CheckCircle2, AlertCircle } from 'lucide-react';
+import ProductImage from '../ProductImage';
+import { ALL_CATEGORIES, CATEGORY_NAMES, getCategoryByName } from '../../utils/categories';
+
+const CATEGORIES = CATEGORY_NAMES;
+const PC_SLOTS = ['', 'cpu', 'cooler', 'motherboard', 'ram', 'storage', 'gpu', 'psu', 'casing', 'monitor', 'keyboard', 'mouse', 'ups'];
+const STATUSES = ['In Stock', 'Pre-Order', 'Out of Stock', 'Up Coming'];
+const ROBOTS_OPTIONS = ['index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow'];
+
+const slugifyLocal = (text = '') =>
+  String(text)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
+function buildInitialState(product) {
+  if (!product) {
+    return {
+      name: '',
+      slug: '',
+      sku: '',
+      brand: 'ASUS',
+      category: 'Component',
+      subCategory: 'Graphics Card',
+      pcBuilderSlot: '',
+      price: '',
+      regularPrice: '',
+      stock: 10,
+      status: 'In Stock',
+      badge: '',
+      warranty: '3 Years Official Warranty',
+      featured: false,
+      flashDeal: false,
+      description: '',
+      images: [''],
+      keyFeaturesText: '',
+      specifications: [
+        { group: 'Technical Specifications', items: [{ label: '', value: '' }] },
+      ],
+      compatibility: {
+        socket: '',
+        memoryType: '',
+        formFactor: '',
+        tdp: 0,
+        psuWattage: 0,
+      },
+      seo: {
+        metaTitle: '',
+        metaDescription: '',
+        metaKeywordsText: '',
+        canonicalUrl: '',
+        ogImage: '',
+        imageAlt: '',
+        robots: 'index, follow',
+        gtin: '',
+        mpn: '',
+      },
+    };
+  }
+
+  return {
+    name: product.name || '',
+    slug: product.slug || '',
+    sku: product.sku || '',
+    brand: product.brand || '',
+    category: product.category || 'Component',
+    subCategory: product.subCategory || '',
+    pcBuilderSlot: product.pcBuilderSlot || '',
+    price: product.price ?? '',
+    regularPrice: product.regularPrice ?? '',
+    stock: product.stock ?? 0,
+    status: product.status || 'In Stock',
+    badge: product.badge || '',
+    warranty: product.warranty || '3 Years Official Warranty',
+    featured: Boolean(product.featured),
+    flashDeal: Boolean(product.flashDeal),
+    description: product.description || '',
+    images: product.images?.length ? [...product.images] : [''],
+    keyFeaturesText: (product.keyFeatures || []).join('\n'),
+    specifications: product.specifications?.length
+      ? product.specifications.map((g) => ({
+        group: g.group,
+        items: g.items?.length ? g.items.map((it) => ({ label: it.label, value: it.value })) : [{ label: '', value: '' }],
+      }))
+      : [{ group: 'Technical Specifications', items: [{ label: '', value: '' }] }],
+    compatibility: {
+      socket: product.compatibility?.socket || '',
+      memoryType: product.compatibility?.memoryType || '',
+      formFactor: product.compatibility?.formFactor || '',
+      tdp: product.compatibility?.tdp || 0,
+      psuWattage: product.compatibility?.psuWattage || 0,
+    },
+    seo: {
+      metaTitle: product.seo?.metaTitle || '',
+      metaDescription: product.seo?.metaDescription || '',
+      metaKeywordsText: (product.seo?.metaKeywords || []).join(', '),
+      canonicalUrl: product.seo?.canonicalUrl || '',
+      ogImage: product.seo?.ogImage || '',
+      imageAlt: product.seo?.imageAlt || '',
+      robots: product.seo?.robots || 'index, follow',
+      gtin: product.seo?.gtin || '',
+      mpn: product.seo?.mpn || '',
+    },
+  };
+}
+
+export default function AdminProductModal({ open, product, onClose, onSave }) {
+  const [form, setForm] = useState(() => buildInitialState(product));
+  const [modalTab, setModalTab] = useState('basic');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setForm(buildInitialState(product));
+    setModalTab('basic');
+  }, [product, open]);
+
+  const isEdit = Boolean(product?._id);
+
+  // Live SEO Audit Score (out of 100)
+  const seoAudit = useMemo(() => {
+    const titleLen = (form.seo.metaTitle || '').trim().length;
+    const descLen = (form.seo.metaDescription || '').trim().length;
+    const kwCount = form.seo.metaKeywordsText.split(',').map((k) => k.trim()).filter(Boolean).length;
+    const effectiveSlug = slugifyLocal(form.slug || form.name);
+    const hasImg = form.images.some((u) => u.trim().length > 0);
+    const hasAlt = (form.seo.imageAlt || '').trim().length >= 5;
+
+    const checks = [
+      { label: 'Meta Title (30–65 chars)', ok: titleLen >= 30 && titleLen <= 70, points: 25 },
+      { label: 'Meta Description (80–160 chars)', ok: descLen >= 80 && descLen <= 165, points: 25 },
+      { label: 'Clean SEO URL Slug', ok: effectiveSlug.length >= 4, points: 15 },
+      { label: 'Focus Keywords (3+ keywords)', ok: kwCount >= 3, points: 15 },
+      { label: 'Product Image URL Added', ok: hasImg, points: 10 },
+      { label: 'Image Alt Text for Google Images', ok: hasAlt, points: 10 },
+    ];
+    const score = checks.reduce((s, c) => s + (c.ok ? c.points : 0), 0);
+    return { score, checks, effectiveSlug, titleLen, descLen };
+  }, [form]);
+
+  if (!open) return null;
+
+  const autoGenerateSeo = () => {
+    const name = form.name.trim() || 'Tech Product';
+    const priceLabel = Number(form.price) > 0 ? `৳${Number(form.price).toLocaleString('en-IN')}` : '';
+    const firstFeats = form.keyFeaturesText
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 2)
+      .join('. ');
+
+    const metaTitle = `${name} Price in Bangladesh | Business Story BD`.slice(0, 68);
+    const metaDescription = `Buy ${name}${priceLabel ? ` at ${priceLabel}` : ''} in Bangladesh. ${firstFeats || form.description || ''} ${form.warranty || 'Official Warranty'} & fast delivery from Business Story BD.`
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 158);
+    const keywords = [
+      name,
+      `${name} price in bd`,
+      `${name} price in bangladesh`,
+      form.brand,
+      form.subCategory,
+      form.category,
+      `${form.brand} ${form.subCategory || form.category} Bangladesh`,
+      'Business Story BD',
+      'businessstorybd.com',
+    ]
+      .filter(Boolean)
+      .join(', ');
+
+    setForm((prev) => ({
+      ...prev,
+      slug: prev.slug || slugifyLocal(name),
+      seo: {
+        ...prev.seo,
+        metaTitle,
+        metaDescription,
+        metaKeywordsText: keywords,
+        canonicalUrl: prev.seo.canonicalUrl || `https://businessstorybd.com/product/${prev.slug || slugifyLocal(name)}`,
+        imageAlt: prev.seo.imageAlt || `${name} Price in Bangladesh - Business Story BD`,
+        ogImage: prev.seo.ogImage || prev.images.find((u) => u.trim()) || 'https://businessstorybd.com/og-business-story-bd.png',
+        mpn: prev.seo.mpn || prev.sku || '',
+      },
+    }));
+  };
+
+  const handleSpecGroupName = (gi, val) => {
+    setForm((prev) => {
+      const specs = [...prev.specifications];
+      specs[gi] = { ...specs[gi], group: val };
+      return { ...prev, specifications: specs };
+    });
+  };
+
+  const handleSpecItemChange = (gi, ii, field, val) => {
+    setForm((prev) => {
+      const specs = [...prev.specifications];
+      const items = [...specs[gi].items];
+      items[ii] = { ...items[ii], [field]: val };
+      specs[gi] = { ...specs[gi], items };
+      return { ...prev, specifications: specs };
+    });
+  };
+
+  const addSpecItem = (gi) => {
+    setForm((prev) => {
+      const specs = [...prev.specifications];
+      specs[gi] = { ...specs[gi], items: [...specs[gi].items, { label: '', value: '' }] };
+      return { ...prev, specifications: specs };
+    });
+  };
+
+  const removeSpecItem = (gi, ii) => {
+    setForm((prev) => {
+      const specs = [...prev.specifications];
+      specs[gi] = { ...specs[gi], items: specs[gi].items.filter((_, idx) => idx !== ii) };
+      return { ...prev, specifications: specs };
+    });
+  };
+
+  const addSpecGroup = () => {
+    setForm((prev) => ({
+      ...prev,
+      specifications: [...prev.specifications, { group: 'Additional Specs', items: [{ label: '', value: '' }] }],
+    }));
+  };
+
+  const removeSpecGroup = (gi) => {
+    setForm((prev) => ({
+      ...prev,
+      specifications: prev.specifications.filter((_, idx) => idx !== gi),
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const cleanSpecs = form.specifications
+        .map((g) => ({
+          group: g.group.trim() || 'Specifications',
+          items: g.items.filter((i) => i.label.trim() && i.value.trim()),
+        }))
+        .filter((g) => g.items.length > 0);
+
+      const payload = {
+        name: form.name.trim(),
+        slug: form.slug.trim() || undefined,
+        sku: form.sku.trim() || undefined,
+        brand: form.brand.trim(),
+        category: form.category,
+        subCategory: form.subCategory.trim(),
+        pcBuilderSlot: form.pcBuilderSlot || null,
+        price: Number(form.price),
+        regularPrice: Number(form.regularPrice || form.price),
+        stock: Number(form.stock),
+        status: form.status,
+        badge: form.badge.trim(),
+        warranty: form.warranty.trim(),
+        featured: form.featured,
+        flashDeal: form.flashDeal,
+        description: form.description.trim(),
+        images: form.images.map((u) => u.trim()).filter(Boolean),
+        keyFeatures: form.keyFeaturesText
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean),
+        specifications: cleanSpecs,
+        compatibility: {
+          socket: form.compatibility.socket.trim(),
+          memoryType: form.compatibility.memoryType.trim(),
+          formFactor: form.compatibility.formFactor.trim(),
+          tdp: Number(form.compatibility.tdp) || 0,
+          psuWattage: Number(form.compatibility.psuWattage) || 0,
+        },
+        seo: {
+          metaTitle: form.seo.metaTitle.trim(),
+          metaDescription: form.seo.metaDescription.trim(),
+          metaKeywords: form.seo.metaKeywordsText
+            .split(',')
+            .map((k) => k.trim())
+            .filter(Boolean),
+          canonicalUrl: form.seo.canonicalUrl.trim(),
+          ogImage: form.seo.ogImage.trim(),
+          imageAlt: form.seo.imageAlt.trim(),
+          robots: form.seo.robots,
+          gtin: form.seo.gtin.trim(),
+          mpn: form.seo.mpn.trim(),
+        },
+      };
+
+      await onSave(payload, product?._id);
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs" onClick={onClose} />
+      <form
+        onSubmit={handleSubmit}
+        className="relative z-10 w-full max-w-4xl max-h-[90vh] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden"
+      >
+        {/* Header */}
+        <div className="px-6 py-4 bg-[#081621] text-white flex items-center justify-between">
+          <div>
+            <h2 className="font-extrabold text-base">
+              {isEdit ? `Edit Product — ${product.sku}` : 'Add New Product (Full Star Tech Schema + SEO)'}
+            </h2>
+            <p className="text-xs text-slate-400">
+              Complete control over pricing, stock, images, grouped specs, compatibility &amp; Google SEO
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Modal Sub-Tabs */}
+        <div className="px-6 pt-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-2 bg-slate-50 dark:bg-slate-800/40">
+          {[
+            { id: 'basic', label: '1. Basic & Pricing' },
+            { id: 'media', label: '2. Images & Features' },
+            { id: 'specs', label: '3. Specifications' },
+            { id: 'compat', label: '4. Compatibility' },
+            { id: 'seo', label: `5. SEO (${seoAudit.score}%)` },
+          ].map((t) => (
+            <button
+              type="button"
+              key={t.id}
+              onClick={() => setModalTab(t.id)}
+              className={`px-3.5 py-2 text-xs font-extrabold rounded-t-xl border-b-2 transition cursor-pointer ${modalTab === t.id
+                ? 'border-[#EF4A23] text-[#EF4A23] bg-white dark:bg-slate-900'
+                : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          {modalTab === 'basic' && (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold mb-1">Product Full Title *</label>
+                <input
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="e.g. ASUS ROG Strix RTX 4070 Ti SUPER 16GB OC"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:border-[#EF4A23]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                  <label className="block text-xs font-bold mb-1">SKU / Product Code</label>
+                  <input
+                    value={form.sku}
+                    onChange={(e) => setForm({ ...form, sku: e.target.value })}
+                    placeholder="Auto-generated if blank"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">SEO URL Slug</label>
+                  <input
+                    value={form.slug}
+                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                    placeholder="auto-generated-from-name"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Brand *</label>
+                  <input
+                    required
+                    value={form.brand}
+                    onChange={(e) => setForm({ ...form, brand: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                  <label className="block text-xs font-bold mb-1">Category *</label>
+                  <select
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Sub-Category</label>
+                  <input
+                    list="bsbd-subcat-list"
+                    value={form.subCategory}
+                    onChange={(e) => setForm({ ...form, subCategory: e.target.value })}
+                    placeholder="Pick or type sub-category..."
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                  <datalist id="bsbd-subcat-list">
+                    {(getCategoryByName(form.category)?.subs || ALL_CATEGORIES.flatMap((c) => c.subs)).map((sub) => (
+                      <option key={sub} value={sub} />
+                    ))}
+                  </datalist>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">PC Builder Slot</label>
+                  <select
+                    value={form.pcBuilderSlot}
+                    onChange={(e) => setForm({ ...form, pcBuilderSlot: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  >
+                    {PC_SLOTS.map((s) => (
+                      <option key={s} value={s}>{s ? `Slot: ${s.toUpperCase()}` : 'Not in PC Builder'}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div>
+                  <label className="block text-xs font-bold mb-1">Cash Price (৳) *</label>
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    value={form.price}
+                    onChange={(e) => setForm({ ...form, price: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Regular / EMI Price (৳)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.regularPrice}
+                    onChange={(e) => setForm({ ...form, regularPrice: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Stock Quantity *</label>
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    value={form.stock}
+                    onChange={(e) => setForm({ ...form, stock: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Stock Status</label>
+                  <select
+                    value={form.status}
+                    onChange={(e) => setForm({ ...form, status: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  >
+                    {STATUSES.map((st) => (
+                      <option key={st} value={st}>{st}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-bold mb-1">Official Warranty Text</label>
+                  <input
+                    value={form.warranty}
+                    onChange={(e) => setForm({ ...form, warranty: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Card Badge (Optional)</label>
+                  <input
+                    value={form.badge}
+                    onChange={(e) => setForm({ ...form, badge: e.target.value })}
+                    placeholder="e.g. Best Seller, Hot Deal, New Arrival"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-6 pt-2">
+                <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.featured}
+                    onChange={(e) => setForm({ ...form, featured: e.target.checked })}
+                    className="accent-[#EF4A23] w-4 h-4"
+                  />
+                  Show in Homepage Featured Products
+                </label>
+                <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.flashDeal}
+                    onChange={(e) => setForm({ ...form, flashDeal: e.target.checked })}
+                    className="accent-[#EF4A23] w-4 h-4"
+                  />
+                  Include in Flash Deals / Happy Hour
+                </label>
+              </div>
+            </div>
+          )}
+
+          {modalTab === 'media' && (
+            <div className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs font-bold">Product Image URLs (Gallery)</label>
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, images: [...form.images, ''] })}
+                    className="text-xs font-bold text-[#EF4A23] flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Image URL
+                  </button>
+                </div>
+                <div className="space-y-2.5">
+                  {form.images.map((url, idx) => (
+                    <div key={idx} className="flex items-center gap-2.5">
+                      <div className="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0">
+                        <ProductImage src={url} alt="" className="w-full h-full object-cover" />
+                      </div>
+                      <input
+                        value={url}
+                        onChange={(e) => {
+                          const imgs = [...form.images];
+                          imgs[idx] = e.target.value;
+                          setForm({ ...form, images: imgs });
+                        }}
+                        placeholder="https://images.unsplash.com/..."
+                        className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                      />
+                      {form.images.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setForm({ ...form, images: form.images.filter((_, i) => i !== idx) })}
+                          className="p-2 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold mb-1">Key Features (One bullet point per line)</label>
+                <textarea
+                  rows={5}
+                  value={form.keyFeaturesText}
+                  onChange={(e) => setForm({ ...form, keyFeaturesText: e.target.value })}
+                  placeholder={"8 Cores, 16 Threads\nMax Boost Clock up to 5.0GHz\nSocket AM5 | DDR5 Support"}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold mb-1">Full Product Description</label>
+                <textarea
+                  rows={4}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  placeholder="Detailed overview displayed on the product Description tab..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                />
+              </div>
+            </div>
+          )}
+
+          {modalTab === 'specs' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-slate-500">
+                  Build Star Tech-style grouped specifications tables (e.g., Basic Information, Display, Warranty).
+                </p>
+                <button
+                  type="button"
+                  onClick={addSpecGroup}
+                  className="px-3 py-1.5 rounded-xl bg-[#081621] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Spec Group
+                </button>
+              </div>
+
+              {form.specifications.map((grp, gi) => (
+                <div
+                  key={gi}
+                  className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 space-y-2.5"
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={grp.group}
+                      onChange={(e) => handleSpecGroupName(gi, e.target.value)}
+                      placeholder="Group Title (e.g. Display Specs)"
+                      className="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold text-[#EF4A23]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => addSpecItem(gi)}
+                      className="px-2.5 py-1.5 rounded-lg bg-orange-500/15 text-[#EF4A23] text-xs font-bold cursor-pointer"
+                    >
+                      + Row
+                    </button>
+                    {form.specifications.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeSpecGroup(gi)}
+                        className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {grp.items.map((item, ii) => (
+                    <div key={ii} className="grid grid-cols-12 gap-2 items-center">
+                      <input
+                        value={item.label}
+                        onChange={(e) => handleSpecItemChange(gi, ii, 'label', e.target.value)}
+                        placeholder="Label (e.g. Refresh Rate)"
+                        className="col-span-5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      />
+                      <input
+                        value={item.value}
+                        onChange={(e) => handleSpecItemChange(gi, ii, 'value', e.target.value)}
+                        placeholder="Value (e.g. 180Hz IPS)"
+                        className="col-span-6 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeSpecItem(gi, ii)}
+                        className="col-span-1 p-1.5 text-slate-400 hover:text-rose-500 cursor-pointer flex justify-center"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {modalTab === 'compat' && (
+            <div className="space-y-4">
+              <p className="text-xs text-slate-500">
+                Used by the Smart PC Builder to automatically check socket/RAM compatibility and compute PSU wattage.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold mb-1">CPU / Motherboard Socket</label>
+                  <input
+                    value={form.compatibility.socket}
+                    onChange={(e) =>
+                      setForm({ ...form, compatibility: { ...form.compatibility, socket: e.target.value } })
+                    }
+                    placeholder="AM5, AM4, LGA1700, LGA1851"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Memory Type (Mobo / RAM / CPU)</label>
+                  <select
+                    value={form.compatibility.memoryType}
+                    onChange={(e) =>
+                      setForm({ ...form, compatibility: { ...form.compatibility, memoryType: e.target.value } })
+                    }
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  >
+                    <option value="">None / N/A</option>
+                    <option value="DDR5">DDR5</option>
+                    <option value="DDR4">DDR4</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Form Factor (Mobo / Casing)</label>
+                  <input
+                    value={form.compatibility.formFactor}
+                    onChange={(e) =>
+                      setForm({ ...form, compatibility: { ...form.compatibility, formFactor: e.target.value } })
+                    }
+                    placeholder="ATX, mATX, ITX, E-ATX"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">Estimated Power Draw / TDP (Watts)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.compatibility.tdp}
+                    onChange={(e) =>
+                      setForm({ ...form, compatibility: { ...form.compatibility, tdp: e.target.value } })
+                    }
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1">PSU Rated Wattage (Only for Power Supplies)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.compatibility.psuWattage}
+                    onChange={(e) =>
+                      setForm({ ...form, compatibility: { ...form.compatibility, psuWattage: e.target.value } })
+                    }
+                    placeholder="e.g. 750 or 850"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {modalTab === 'seo' && (
+            <div className="space-y-5">
+              {/* Header + 1-Click Auto Generate */}
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-indigo-50 to-orange-50 dark:from-indigo-500/10 dark:to-orange-500/10 border border-indigo-200 dark:border-indigo-500/30">
+                <div>
+                  <div className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <Globe className="w-4 h-4 text-[#EF4A23]" />
+                    Product SEO Score:{' '}
+                    <span
+                      className={
+                        seoAudit.score >= 80
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : seoAudit.score >= 50
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-rose-600'
+                      }
+                    >
+                      {seoAudit.score}/100
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Generates Google Product Schema (JSON-LD), Open Graph, sitemap.xml &amp; rich snippets automatically.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={autoGenerateSeo}
+                  className="px-3.5 py-2 rounded-xl bg-[#081621] hover:bg-[#EF4A23] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
+                >
+                  <Sparkles className="w-3.5 h-3.5" /> Auto-Generate SEO
+                </button>
+              </div>
+
+              {/* Google SERP Live Preview */}
+              <div className="p-4 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  Google Search Live Preview
+                </div>
+                <div className="text-xs text-emerald-700 dark:text-emerald-400 truncate">
+                  https://businessstorybd.com › product › {seoAudit.effectiveSlug || 'your-product-slug'}
+                </div>
+                <div className="text-base font-semibold text-blue-700 dark:text-blue-400 leading-snug line-clamp-1">
+                  {form.seo.metaTitle || (form.name ? `${form.name} Price in Bangladesh | Business Story BD` : 'Product Title Price in Bangladesh | Business Story BD')}
+                </div>
+                <div className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
+                  {form.seo.metaDescription ||
+                    `Buy ${form.name || 'this product'} in Bangladesh at the best price with official warranty from Business Story BD (businessstorybd.com).`}
+                </div>
+              </div>
+
+              {/* SEO Fields */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="sm:col-span-2">
+                  <div className="flex justify-between text-xs font-bold mb-1">
+                    <label>Meta Title (Ideal: 30–65 chars)</label>
+                    <span className={seoAudit.titleLen > 70 ? 'text-rose-500' : 'text-slate-400'}>
+                      {seoAudit.titleLen}/70
+                    </span>
+                  </div>
+                  <input
+                    value={form.seo.metaTitle}
+                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, metaTitle: e.target.value } })}
+                    placeholder="e.g. ASUS ROG Strix RTX 4070 Price in Bangladesh | Business Story BD"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <div className="flex justify-between text-xs font-bold mb-1">
+                    <label>Meta Description (Ideal: 80–160 chars)</label>
+                    <span className={seoAudit.descLen > 165 ? 'text-rose-500' : 'text-slate-400'}>
+                      {seoAudit.descLen}/160
+                    </span>
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={form.seo.metaDescription}
+                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, metaDescription: e.target.value } })}
+                    placeholder="Compelling search snippet mentioning price in BDT, warranty & key specs..."
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold mb-1">Focus Keywords (comma-separated)</label>
+                  <input
+                    value={form.seo.metaKeywordsText}
+                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, metaKeywordsText: e.target.value } })}
+                    placeholder="rtx 4070 price in bd, asus graphics card bangladesh, gaming gpu"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold mb-1">Image Alt Text</label>
+                  <input
+                    value={form.seo.imageAlt}
+                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, imageAlt: e.target.value } })}
+                    placeholder="Descriptive alt text for Google Images"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold mb-1">Robots Directive</label>
+                  <select
+                    value={form.seo.robots}
+                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, robots: e.target.value } })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  >
+                    {ROBOTS_OPTIONS.map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold mb-1">Open Graph Image URL (Social Preview)</label>
+                  <input
+                    value={form.seo.ogImage}
+                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, ogImage: e.target.value } })}
+                    placeholder="Defaults to first product image"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold mb-1">Canonical URL (Optional Override)</label>
+                  <input
+                    value={form.seo.canonicalUrl}
+                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, canonicalUrl: e.target.value } })}
+                    placeholder="Auto-generated from product slug"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold mb-1">MPN (Manufacturer Part #)</label>
+                  <input
+                    value={form.seo.mpn}
+                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, mpn: e.target.value } })}
+                    placeholder="Defaults to SKU"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold mb-1">GTIN / EAN / Barcode (Optional)</label>
+                  <input
+                    value={form.seo.gtin}
+                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, gtin: e.target.value } })}
+                    placeholder="e.g. 4711387000000"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* Checklist */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                {seoAudit.checks.map((c) => (
+                  <div key={c.label} className="flex items-center gap-2 text-xs">
+                    {c.ok ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 text-slate-400 shrink-0" />
+                    )}
+                    <span className={c.ok ? 'font-semibold text-slate-800 dark:text-slate-200' : 'text-slate-400'}>
+                      {c.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex items-center justify-end gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="px-6 py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-orange-500/25 cursor-pointer disabled:opacity-50"
+          >
+            <Save className="w-4 h-4" />
+            {saving ? 'Saving...' : isEdit ? 'Save All Changes' : 'Publish Product'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
