@@ -12,7 +12,7 @@ import {
 import api from '../api/client';
 import ProductCard from '../components/ProductCard';
 import ProductImage from '../components/ProductImage';
-import SEO from '../components/SEO';
+import SEO, { buildCategoryJsonLd, SITE_URL } from '../components/SEO';
 import { ALL_CATEGORIES, getCategoryByName } from '../utils/categories';
 import { useApp } from '../context/AppContext';
 import { formatBDT, getStatusBadgeClass } from '../utils/format';
@@ -199,6 +199,13 @@ export default function ProductsPage() {
     </div>
   );
 
+  const activeCatObj = category ? getCategoryByName(category) : null;
+  const seoParams = new URLSearchParams();
+  if (category) seoParams.set('category', category);
+  if (subCategory) seoParams.set('subCategory', subCategory);
+  const seoQs = seoParams.toString();
+  const canonicalUrl = `${SITE_URL}/products${seoQs ? `?${seoQs}` : ''}`;
+
   const seoHeading = search
     ? `Search "${search}"`
     : subCategory
@@ -207,12 +214,45 @@ export default function ProductsPage() {
     ? `${category} Price in Bangladesh`
     : 'All Tech Products Price in Bangladesh';
 
+  const seoTitle = search
+    ? `${seoHeading} | Business Story BD`
+    : subCategory
+    ? `${subCategory} Price in Bangladesh | ${category || 'Tech'} | Business Story BD`
+    : activeCatObj?.seoTitle || `${seoHeading} | Business Story BD`;
+
+  const seoDescription = search
+    ? `Search results for "${search}" at Business Story BD (businessstorybd.com). Official warranty & express delivery across Bangladesh.`
+    : subCategory
+    ? `Buy authentic ${subCategory} in Bangladesh at the best cash discount prices from Business Story BD. Compare ${pagination.total} official products with warranty.`
+    : activeCatObj?.seoDescription ||
+      `Browse ${pagination.total} official computer, laptop, PC component and tech products in Bangladesh at Business Story BD (businessstorybd.com).`;
+
+  const seoKeywords = [
+    ...(subCategory ? [`${subCategory} price in bd`, `${subCategory} price in bangladesh`, subCategory] : []),
+    ...(activeCatObj?.seoKeywords || []),
+    search,
+    'business story bd',
+    'businessstorybd.com',
+  ].filter(Boolean);
+
+  const categoryJsonLd = buildCategoryJsonLd({
+    category,
+    subCategory,
+    search,
+    products,
+    total: pagination.total,
+    canonicalUrl,
+  });
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
       <SEO
-        title={`${seoHeading} | Business Story BD`}
-        description={`Browse ${pagination.total} official ${subCategory || category || 'computer, laptop and tech'} products in Bangladesh at Business Story BD (businessstorybd.com) with official warranty.`}
-        keywords={[subCategory, category, search, 'price in bangladesh', 'business story bd', 'businessstorybd.com'].filter(Boolean)}
+        title={seoTitle}
+        description={seoDescription}
+        keywords={seoKeywords}
+        canonical={canonicalUrl}
+        robots={search ? 'noindex, follow' : 'index, follow'}
+        jsonLd={categoryJsonLd}
       />
       {/* Breadcrumb */}
       <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-4 flex-wrap">
@@ -462,6 +502,31 @@ export default function ProductsPage() {
                 );
               })}
             </div>
+          )}
+
+          {/* Category SEO Content Block (Great for Google Indexing & Buyers) */}
+          {!search && (
+            <section className="surface-card rounded-2xl p-6 space-y-2.5 mt-4">
+              <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                {seoHeading} — Business Story BD
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                {seoDescription}
+              </p>
+              {activeCatObj?.subs?.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {activeCatObj.subs.map((sub) => (
+                    <Link
+                      key={sub}
+                      to={`/products?category=${encodeURIComponent(activeCatObj.name)}&subCategory=${encodeURIComponent(sub)}`}
+                      className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/[0.05] hover:bg-[#E8502A] hover:text-white text-[11px] font-medium text-slate-600 dark:text-slate-300 transition"
+                    >
+                      {sub}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
           )}
         </div>
       </div>

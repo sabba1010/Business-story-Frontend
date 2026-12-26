@@ -211,3 +211,73 @@ export function buildProductJsonLd(product, pageUrl) {
     },
   ];
 }
+
+export function buildCategoryJsonLd({ category, subCategory, search, products = [], total = 0, canonicalUrl }) {
+  const heading = search
+    ? `Search: ${search}`
+    : subCategory
+    ? `${subCategory} in Bangladesh`
+    : category
+    ? `${category} in Bangladesh`
+    : 'All Tech Products in Bangladesh';
+
+  const breadcrumbItems = [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: 'Products', item: `${SITE_URL}/products` },
+  ];
+  if (category) {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 3,
+      name: category,
+      item: `${SITE_URL}/products?category=${encodeURIComponent(category)}`,
+    });
+  }
+  if (subCategory) {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: breadcrumbItems.length + 1,
+      name: subCategory,
+      item: canonicalUrl,
+    });
+  }
+
+  const collectionSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${heading} | ${BRAND_NAME}`,
+    url: canonicalUrl,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: BRAND_NAME,
+      url: SITE_URL,
+    },
+    numberOfItems: total,
+  };
+
+  const schemas = [
+    collectionSchema,
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbItems,
+    },
+  ];
+
+  if (products.length > 0) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: heading,
+      numberOfItems: products.length,
+      itemListElement: products.slice(0, 12).map((p, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        url: `${SITE_URL}/product/${p.slug}`,
+        name: p.name,
+      })),
+    });
+  }
+
+  return schemas;
+}
