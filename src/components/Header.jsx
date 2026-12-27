@@ -153,11 +153,11 @@ export default function Header() {
 
       {/* Main Navigation Surface */}
       <div className="relative z-40 bg-[#080D16]/95 backdrop-blur-xl text-white border-b border-white/[0.07]">
-        <div className="max-w-7xl mx-auto px-5 h-[68px] flex items-center gap-4 md:gap-6">
+        <div className="max-w-7xl mx-auto px-3 sm:px-5 h-[60px] sm:h-[68px] flex items-center gap-1.5 sm:gap-4 md:gap-6">
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 -ml-2 rounded-xl hover:bg-white/10 transition cursor-pointer"
+            className="lg:hidden p-2 -ml-1 rounded-xl hover:bg-white/10 transition cursor-pointer"
             aria-label={t('Toggle Menu')}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -165,7 +165,7 @@ export default function Header() {
 
           {/* Brand Logo */}
           <Link to="/" className="group shrink-0" aria-label="Business Story BD Home">
-            <BrandLogo size="md" showTagline lightText />
+            <BrandLogo size="sm" showTagline lightText compactOnMobile />
           </Link>
 
           {/* Minimalist Spotlight Search */}
@@ -234,10 +234,10 @@ export default function Header() {
           </div>
 
           {/* Right Minimal Action Group */}
-          <div className="flex items-center gap-1.5 md:gap-2 ml-auto shrink-0">
+          <div className="flex items-center gap-0 sm:gap-1.5 md:gap-2 ml-auto shrink-0">
             <Link
               to="/pc-builder"
-              className="px-3.5 md:px-4 h-9 rounded-full bg-white text-[#080D16] hover:bg-[#E8502A] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all duration-200 shadow-sm shrink-0"
+              className="hidden sm:flex px-3.5 md:px-4 h-9 rounded-full bg-white text-[#080D16] hover:bg-[#E8502A] hover:text-white text-xs font-bold items-center gap-1.5 transition-all duration-200 shadow-sm shrink-0"
             >
               <Cpu className="w-3.5 h-3.5" />
               <span>{t('PC Builder')}</span>
@@ -247,15 +247,16 @@ export default function Header() {
               onClick={() => setLanguage(language === 'bn' ? 'en' : 'bn')}
               title={language === 'bn' ? 'Switch to English' : 'বাংলা ভাষায় দেখুন'}
               aria-label={language === 'bn' ? 'Switch to English' : 'Switch to Bangla'}
-              className="h-9 px-2.5 rounded-full hover:bg-white/10 flex items-center gap-1 transition text-xs font-bold text-slate-200 cursor-pointer"
+              className="h-10 w-10 sm:w-auto sm:h-9 sm:px-2.5 rounded-full hover:bg-white/10 flex items-center justify-center sm:justify-start gap-1 transition text-xs font-bold text-slate-200 cursor-pointer"
             >
-              <Languages className="w-4 h-4" />
-              {language === 'bn' ? 'English' : 'বাংলা'}
+              <Languages className="hidden sm:block w-4 h-4" />
+              <span className="sm:hidden text-[10px]">{language === 'bn' ? 'BN' : 'EN'}</span>
+              <span className="hidden sm:inline">{language === 'bn' ? 'English' : 'বাংলা'}</span>
             </button>
 
             <Link
               to="/compare"
-              className="relative w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition text-slate-300 hover:text-white"
+              className="relative hidden sm:flex w-9 h-9 rounded-full hover:bg-white/10 items-center justify-center transition text-slate-300 hover:text-white"
               title={t('Compare Products')}
               aria-label={t('Compare Products')}
             >
@@ -270,7 +271,7 @@ export default function Header() {
             <button
               onClick={toggleTheme}
               title={t(theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode')}
-              className="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition text-slate-300 hover:text-white cursor-pointer"
+              className="w-10 h-10 sm:w-9 sm:h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition text-slate-300 hover:text-white cursor-pointer"
               aria-label={t('Toggle dark mode')}
             >
               {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4" />}
@@ -278,7 +279,7 @@ export default function Header() {
 
             <Link
               to={user?.role === 'admin' ? '/admin' : '/account'}
-              className="h-9 px-2.5 rounded-full hover:bg-white/10 flex items-center gap-1.5 transition text-xs font-medium text-slate-200 hover:text-white"
+              className="h-10 w-10 lg:w-auto lg:px-2.5 rounded-full hover:bg-white/10 flex items-center justify-center lg:justify-start gap-1.5 transition text-xs font-medium text-slate-200 hover:text-white"
               title={user ? user.name : t('Account')}
             >
               {user?.role === 'admin' ? (
@@ -293,7 +294,7 @@ export default function Header() {
 
             <button
               onClick={() => setCartOpen(true)}
-              className="relative w-9 h-9 rounded-full bg-white/10 hover:bg-[#E8502A] flex items-center justify-center transition cursor-pointer"
+              className="relative w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-[#E8502A] flex items-center justify-center transition cursor-pointer"
               aria-label={t('Open Cart')}
             >
               <ShoppingBag className="w-4 h-4" />
@@ -307,7 +308,7 @@ export default function Header() {
         </div>
 
         {/* Mobile Search Bar */}
-        <div className="sm:hidden px-5 pb-3.5">
+        <div className="sm:hidden px-3 pb-3.5">
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -462,6 +463,20 @@ export default function Header() {
             ))}
           </div>
           <div className="pt-3 border-t border-slate-100 dark:border-white/5 flex flex-wrap gap-2">
+            <Link
+              to="/pc-builder"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/5 text-xs font-medium"
+            >
+              PC Builder
+            </Link>
+            <Link
+              to="/compare"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/5 text-xs font-medium"
+            >
+              Compare Products
+            </Link>
             <Link
               to="/offers"
               onClick={() => setMobileMenuOpen(false)}

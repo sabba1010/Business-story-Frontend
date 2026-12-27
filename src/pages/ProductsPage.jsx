@@ -540,7 +540,11 @@ export default function ProductsPage() {
           <div className="relative z-10 w-80 max-w-[85vw] bg-slate-50 dark:bg-slate-950 h-full overflow-y-auto p-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-extrabold text-base">Filter Products</h2>
-              <button onClick={() => setMobileFilterOpen(false)} className="p-1.5 rounded-lg bg-slate-200 dark:bg-slate-800">
+              <button
+                onClick={() => setMobileFilterOpen(false)}
+                className="w-10 h-10 rounded-lg bg-slate-200 dark:bg-slate-800 flex items-center justify-center"
+                aria-label={t('Close filters')}
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>

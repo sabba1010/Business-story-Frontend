@@ -158,7 +158,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-5 py-8 space-y-16">
+    <div className="max-w-7xl mx-auto px-5 py-8 space-y-16 overflow-x-clip">
       <SEO
         title="Business Story BD — Leading Computer, Laptop & Tech Store in Bangladesh"
         description="Shop authentic laptops, gaming PCs, RTX graphics cards, processors, monitors, and custom PC builds in Bangladesh at Business Story BD (businessstorybd.com) with official warranty."

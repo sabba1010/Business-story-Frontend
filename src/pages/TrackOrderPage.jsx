@@ -60,17 +60,17 @@ export default function TrackOrderPage() {
           {t('Enter your Business Story BD Order ID to check real-time warehouse & courier progress.')}
         </p>
 
-        <form onSubmit={handleSubmit} className="max-w-md mx-auto flex gap-2">
+        <form onSubmit={handleSubmit} className="max-w-md mx-auto flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={orderId}
             onChange={(e) => setOrderId(e.target.value)}
             placeholder={t('Enter your Order ID')}
-            className="flex-1 px-4 py-3 rounded-xl bg-white text-slate-900 text-sm font-bold outline-none"
+            className="w-full min-w-0 flex-1 px-4 py-3 rounded-xl bg-white text-slate-900 text-sm font-bold outline-none"
           />
           <button
             type="submit"
-            className="px-6 py-3 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white font-bold text-sm cursor-pointer"
+            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white font-bold text-sm cursor-pointer"
           >
             {t('Track')}
           </button>

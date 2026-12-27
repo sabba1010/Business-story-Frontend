@@ -1,6 +1,12 @@
 import { useState } from 'react';
 
-export default function BrandLogo({ size = 'md', showTagline = true, lightText = true, className = '' }) {
+export default function BrandLogo({
+  size = 'md',
+  showTagline = true,
+  lightText = true,
+  className = '',
+  compactOnMobile = false,
+}) {
   const [imgError, setImgError] = useState(false);
   const iconSize = size === 'sm' ? 'w-9 h-9' : size === 'lg' ? 'w-12 h-12' : 'w-10 h-10';
   const titleSize = size === 'sm' ? 'text-base' : size === 'lg' ? 'text-[22px]' : 'text-[19px]';
@@ -33,7 +39,7 @@ export default function BrandLogo({ size = 'md', showTagline = true, lightText =
         )}
       </div>
 
-      <div className="leading-none">
+      <div className={`leading-none ${compactOnMobile ? 'hidden sm:block' : ''}`}>
         <div
           className={`font-display font-extrabold ${titleSize} tracking-tight ${
             lightText ? 'text-white' : 'text-slate-900 dark:text-white'
