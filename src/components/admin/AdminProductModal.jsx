@@ -7,7 +7,13 @@ import { useApp } from '../../context/AppContext';
 
 const PC_SLOTS = ['', 'cpu', 'cooler', 'motherboard', 'ram', 'storage', 'gpu', 'psu', 'casing', 'monitor', 'keyboard', 'mouse', 'ups'];
 const STATUSES = ['In Stock', 'Pre-Order', 'Out of Stock', 'Up Coming'];
-const ROBOTS_OPTIONS = ['index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow'];
+const ROBOTS_OPTIONS = [
+  'index, follow, max-image-preview:large',
+  'index, follow',
+  'noindex, follow',
+  'index, nofollow',
+  'noindex, nofollow',
+];
 const AUTO_SEO_FIELDS = ['metaTitle', 'metaDescription', 'metaKeywordsText', 'canonicalUrl', 'ogImage', 'imageAlt', 'mpn'];
 const MAX_SOURCE_IMAGE_BYTES = 15 * 1024 * 1024;
 const MAX_COMPRESSED_IMAGE_BYTES = 1.5 * 1024 * 1024;
@@ -75,14 +81,14 @@ const slugifyLocal = (text = '') =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
-function generateProductSeo(form) {
+function generateProductSeo(form, preserveSlug = false) {
   const name = form.name.trim();
   if (!name) return null;
 
   const category = form.category.trim();
   const subCategory = form.subCategory.trim();
   const categoryLabel = [category, subCategory].filter(Boolean).join(' / ');
-  const slug = slugifyLocal(name);
+  const slug = slugifyLocal(preserveSlug && form.slug ? form.slug : name);
   const priceLabel = Number(form.price) > 0 ? `৳${Number(form.price).toLocaleString('en-IN')}` : '';
   const features = form.keyFeaturesText
     .split('\n')
@@ -90,7 +96,15 @@ function generateProductSeo(form) {
     .filter(Boolean)
     .slice(0, 2)
     .join('. ');
-  const descriptionDetail = features || form.description.replace(/\s+/g, ' ').trim();
+  const specificationDetails = form.specifications
+    .flatMap((group) => group.items.map((item) => `${item.label.trim()}: ${item.value.trim()}`))
+    .filter((item) => !item.startsWith(': ') && !item.endsWith(': '))
+    .slice(0, 2)
+    .join('. ');
+  const descriptionDetail = features || specificationDetails || form.description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const productLabel = form.brand && !name.toLowerCase().includes(form.brand.toLowerCase())
+    ? `${form.brand} ${name}`
+    : name;
   const priceTitleSuffix = ' Price in Bangladesh | Business Story BD';
   const brandTitleSuffix = ' | Business Story BD';
   const titleSuffix = name.length + priceTitleSuffix.length <= 68 ? priceTitleSuffix : brandTitleSuffix;
@@ -101,7 +115,7 @@ function generateProductSeo(form) {
     ? `${(titlePrefixEnd > 0 ? titlePrefix.slice(0, titlePrefixEnd) : titlePrefix).trimEnd()}...`
     : name;
   const metaTitle = `${titleName}${titleSuffix}`;
-  const fullMetaDescription = `Buy ${name}${priceLabel ? ` at ${priceLabel}` : ''} (${categoryLabel || 'tech product'}) in Bangladesh at a great price. ${descriptionDetail ? `${descriptionDetail}. ` : ''}${form.warranty || 'Official warranty'} and fast nationwide delivery from Business Story BD.`
+  const fullMetaDescription = `Buy ${productLabel}${priceLabel ? ` at ${priceLabel}` : ''} (${categoryLabel || 'tech product'}) in Bangladesh at a great price. ${descriptionDetail ? `${descriptionDetail}. ` : ''}${form.warranty || 'Official warranty'} and fast nationwide delivery from Business Story BD.`
     .replace(/\s+/g, ' ')
     .trim();
   const metaDescription = fullMetaDescription.length > 158
@@ -111,6 +125,7 @@ function generateProductSeo(form) {
     name,
     `${name} price in Bangladesh`,
     `${name} price in BD`,
+    `${form.brand} ${name}`,
     form.brand,
     subCategory,
     form.category,
@@ -172,7 +187,7 @@ function buildInitialState(product) {
         canonicalUrl: '',
         ogImage: '',
         imageAlt: '',
-        robots: 'index, follow',
+        robots: 'index, follow, max-image-preview:large',
         gtin: '',
         mpn: '',
       },
@@ -218,7 +233,7 @@ function buildInitialState(product) {
       canonicalUrl: product.seo?.canonicalUrl || '',
       ogImage: product.seo?.ogImage || '',
       imageAlt: product.seo?.imageAlt || '',
-      robots: product.seo?.robots || 'index, follow',
+      robots: product.seo?.robots || 'index, follow, max-image-preview:large',
       gtin: product.seo?.gtin || '',
       mpn: product.seo?.mpn || '',
     },
@@ -289,7 +304,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
 
   useEffect(() => {
     if (!open) return;
-    const generated = generateProductSeo(form);
+    const generated = generateProductSeo(form, slugManuallyEdited);
     if (!generated) return;
 
     setForm((prev) => {
@@ -306,11 +321,13 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
   }, [
     open,
     form.name,
+    form.slug,
     form.category,
     form.subCategory,
     form.brand,
     form.price,
     form.keyFeaturesText,
+    form.specifications,
     form.description,
     form.warranty,
     form.images,
@@ -323,16 +340,24 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
   const seoAudit = useMemo(() => {
     const titleLen = (form.seo.metaTitle || '').trim().length;
     const descLen = (form.seo.metaDescription || '').trim().length;
-    const kwCount = form.seo.metaKeywordsText.split(',').map((k) => k.trim()).filter(Boolean).length;
     const effectiveSlug = slugifyLocal(form.slug || form.name);
     const hasImg = form.images.some((u) => u.trim().length > 0);
     const hasAlt = (form.seo.imageAlt || '').trim().length >= 5;
+    const searchText = `${form.seo.metaTitle} ${form.seo.metaDescription}`.toLowerCase();
+    const hasCategoryTerm = [form.category, form.subCategory]
+      .filter(Boolean)
+      .some((value) => searchText.includes(value.toLowerCase()));
+    const specificationCount = form.specifications.reduce(
+      (count, group) => count + group.items.filter((item) => item.label.trim() && item.value.trim()).length,
+      0
+    );
 
     const checks = [
-      { label: 'Meta Title (30–65 chars)', ok: titleLen >= 30 && titleLen <= 70, points: 25 },
-      { label: 'Meta Description (80–160 chars)', ok: descLen >= 80 && descLen <= 165, points: 25 },
+      { label: 'Meta Title (30–65 chars)', ok: titleLen >= 30 && titleLen <= 70, points: 20 },
+      { label: 'Meta Description (80–160 chars)', ok: descLen >= 80 && descLen <= 165, points: 20 },
       { label: 'Clean SEO URL Slug', ok: effectiveSlug.length >= 4, points: 15 },
-      { label: 'Focus Keywords (3+ keywords)', ok: kwCount >= 3, points: 15 },
+      { label: 'Product category in search snippet', ok: hasCategoryTerm, points: 10 },
+      { label: 'Product specifications (3+)', ok: specificationCount >= 3, points: 15 },
       { label: 'Product Image URL Added', ok: hasImg, points: 10 },
       { label: 'Image Alt Text for Google Images', ok: hasAlt, points: 10 },
     ];
@@ -481,6 +506,9 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
         }
       }
       payload.images = savedImages;
+      if (!manualSeoFields.ogImage && savedImages.length > 0) {
+        payload.seo.ogImage = savedImages[0];
+      }
 
       await onSave(payload, product?._id);
       onClose();
@@ -985,7 +1013,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                 </button>
               </div>
               <p className="text-[11px] text-slate-500">
-                SEO fields update automatically from the product name, category, price, features, and warranty. Manually edited fields are kept.
+                SEO updates from the product name, category, price, features, and specifications. Manually edited fields are kept.
               </p>
 
               {/* Google SERP Live Preview */}
@@ -1046,6 +1074,9 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                     placeholder="rtx 4070 price in bd, asus graphics card bangladesh, gaming gpu"
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   />
+                  <p className="mt-1 text-[10px] text-slate-500">
+                    Search engines generally do not use meta keywords for ranking. Product content, title, images, and structured specifications matter more.
+                  </p>
                 </div>
 
                 <div>

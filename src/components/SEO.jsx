@@ -42,10 +42,11 @@ export default function SEO({
   image = DEFAULT_OG_IMAGE,
   imageAlt = `${BRAND_NAME} — Official Tech Store in Bangladesh`,
   type = 'website',
-  robots = 'index, follow',
+  robots = 'index, follow, max-image-preview:large',
   price,
   currency = 'BDT',
   availability,
+  sku,
   jsonLd,
 }) {
   useEffect(() => {
@@ -64,7 +65,9 @@ export default function SEO({
     if (pageUrl) setCanonical(pageUrl);
 
     // Open Graph
+    const locale = document.documentElement.lang?.toLowerCase().startsWith('bn') ? 'bn_BD' : 'en_BD';
     setMetaTag('property', 'og:site_name', BRAND_NAME);
+    setMetaTag('property', 'og:locale', locale);
     setMetaTag('property', 'og:type', type);
     setMetaTag('property', 'og:title', title);
     setMetaTag('property', 'og:description', description);
@@ -72,6 +75,8 @@ export default function SEO({
     if (image) {
       setMetaTag('property', 'og:image', image);
       if (imageAlt) setMetaTag('property', 'og:image:alt', imageAlt);
+      if (image.startsWith('https://')) setMetaTag('property', 'og:image:secure_url', image);
+      else removeMetaTag('property', 'og:image:secure_url');
     }
 
     // Product-specific OG tags
@@ -79,17 +84,22 @@ export default function SEO({
       setMetaTag('property', 'product:price:amount', price);
       setMetaTag('property', 'product:price:currency', currency);
       if (availability) setMetaTag('property', 'product:availability', availability);
+      if (sku) setMetaTag('property', 'product:retailer_item_id', sku);
     } else {
       removeMetaTag('property', 'product:price:amount');
       removeMetaTag('property', 'product:price:currency');
       removeMetaTag('property', 'product:availability');
+      removeMetaTag('property', 'product:retailer_item_id');
     }
 
     // Twitter Cards
     setMetaTag('name', 'twitter:card', image ? 'summary_large_image' : 'summary');
     setMetaTag('name', 'twitter:title', title);
     setMetaTag('name', 'twitter:description', description);
-    if (image) setMetaTag('name', 'twitter:image', image);
+    if (image) {
+      setMetaTag('name', 'twitter:image', image);
+      if (imageAlt) setMetaTag('name', 'twitter:image:alt', imageAlt);
+    }
 
     // Structured Data (JSON-LD)
     const scriptId = 'bsbd-seo-jsonld';
@@ -108,51 +118,101 @@ export default function SEO({
       const existing = document.getElementById(scriptId);
       if (existing) existing.remove();
     };
-  }, [title, description, keywords, canonical, image, imageAlt, type, robots, price, currency, availability, jsonLd]);
+  }, [title, description, keywords, canonical, image, imageAlt, type, robots, price, currency, availability, sku, jsonLd]);
 
   return null;
 }
 
+export function getProductOgImage(product) {
+  const defaultOgImage = DEFAULT_OG_IMAGE;
+  const images = (product?.images || []).filter((url) => /^https?:\/\//i.test(url));
+  const configuredImage = product?.seo?.ogImage;
+  if (configuredImage && configuredImage !== defaultOgImage && /^https?:\/\//i.test(configuredImage)) {
+    return configuredImage;
+  }
+  return images[0] || (configuredImage && /^https?:\/\//i.test(configuredImage) ? configuredImage : defaultOgImage);
+}
+
+export function getProductCanonicalUrl(product) {
+  const fallback = `${SITE_URL}/product/${product.slug}`;
+  if (!product.seo?.canonicalUrl) return fallback;
+
+  try {
+    const candidate = new URL(product.seo.canonicalUrl);
+    if (candidate.protocol === 'https:' && candidate.origin === new URL(SITE_URL).origin) {
+      return candidate.href;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
 export function buildProductJsonLd(product, pageUrl) {
   if (!product) return null;
-  const canonicalUrl = pageUrl || product.seo?.canonicalUrl || `${SITE_URL}/product/${product.slug}`;
+  const canonicalUrl = pageUrl || getProductCanonicalUrl(product);
   const availability =
     product.status === 'In Stock'
       ? 'https://schema.org/InStock'
-      : product.status === 'Pre-Order'
+      : product.status === 'Pre-Order' || product.status === 'Up Coming'
       ? 'https://schema.org/PreOrder'
       : 'https://schema.org/OutOfStock';
 
-  const images = (product.images || []).filter(Boolean);
-  const ogImg = product.seo?.ogImage || images[0] || DEFAULT_OG_IMAGE;
+  const images = (product.images || []).filter((url) => /^https?:\/\//i.test(url));
+  const ogImg = getProductOgImage(product);
+  const description =
+    String(product.description || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim() ||
+    product.seo?.metaDescription ||
+    (product.keyFeatures || []).join('. ');
+  const specificationProperties = (product.specifications || [])
+    .flatMap((group) =>
+      (group.items || [])
+        .filter((item) => item.label?.trim() && item.value?.trim())
+        .map((item) => ({
+          '@type': 'PropertyValue',
+          name: group.group?.trim() ? `${group.group.trim()} - ${item.label.trim()}` : item.label.trim(),
+          value: item.value.trim(),
+        }))
+    );
+  const featureProperties = (product.keyFeatures || [])
+    .filter((feature) => feature?.trim())
+    .map((feature) => ({ '@type': 'PropertyValue', name: 'Feature', value: feature.trim() }));
+  const additionalProperties = [...specificationProperties, ...featureProperties].slice(0, 30);
+  const gtin = String(product.seo?.gtin || '').replace(/\D/g, '');
+  const gtinProperty = { 8: 'gtin8', 12: 'gtin12', 13: 'gtin13', 14: 'gtin14' }[gtin.length];
 
   const productSchema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
+    '@id': `${canonicalUrl}#product`,
     name: product.name,
     url: canonicalUrl,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
     sku: product.sku,
     mpn: product.seo?.mpn || product.sku,
-    ...(product.seo?.gtin ? { gtin: product.seo.gtin } : {}),
-    description:
-      product.seo?.metaDescription ||
-      product.description ||
-      (product.keyFeatures || []).join('. '),
+    ...(gtinProperty ? { [gtinProperty]: gtin } : {}),
+    description,
     image: images.length > 0 ? images : [ogImg],
     brand: {
       '@type': 'Brand',
       name: product.brand,
     },
     category: [product.category, product.subCategory].filter(Boolean).join(' > '),
+    ...(additionalProperties.length > 0 ? { additionalProperty: additionalProperties } : {}),
     offers: {
       '@type': 'Offer',
+      '@id': `${canonicalUrl}#offer`,
       url: canonicalUrl,
       priceCurrency: 'BDT',
-      price: Number(product.price) || 0,
+      price: Number(product.price),
       itemCondition: 'https://schema.org/NewCondition',
       availability,
       seller: {
         '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
         name: BRAND_NAME,
         url: SITE_URL,
       },

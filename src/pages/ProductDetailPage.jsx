@@ -22,7 +22,7 @@ import { useApp } from '../context/AppContext';
 import { formatBDT, calcMonthlyEMI, getStatusBadgeClass } from '../utils/format';
 import ProductImage from '../components/ProductImage';
 import ProductCard from '../components/ProductCard';
-import SEO, { buildProductJsonLd } from '../components/SEO';
+import SEO, { buildProductJsonLd, getProductCanonicalUrl, getProductOgImage } from '../components/SEO';
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
@@ -133,14 +133,18 @@ export default function ProductDetailPage() {
     }
   };
 
-  const pageUrl =
-    product.seo?.canonicalUrl || `https://businessstorybd.com/product/${product.slug}`;
+  const pageUrl = getProductCanonicalUrl(product);
   const seoTitle = product.seo?.metaTitle || `${product.name} Price in Bangladesh | Business Story BD`;
   const seoDesc =
     product.seo?.metaDescription ||
     `Buy ${product.name} at ${formatBDT(product.price)} in Bangladesh from Business Story BD. ${(product.keyFeatures || []).slice(0, 2).join('. ')} ${product.warranty}.`;
-  const seoImage = product.seo?.ogImage || product.images?.[0] || 'https://businessstorybd.com/og-business-story-bd.png';
+  const seoImage = getProductOgImage(product);
   const seoImageAlt = product.seo?.imageAlt || `${product.name} Price in Bangladesh - Business Story BD`;
+  const socialAvailability = product.status === 'In Stock'
+    ? 'instock'
+    : product.status === 'Pre-Order' || product.status === 'Up Coming'
+      ? 'preorder'
+      : 'oos';
   const productJsonLd = buildProductJsonLd(product, pageUrl);
 
   return (
@@ -161,10 +165,11 @@ export default function ProductDetailPage() {
         image={seoImage}
         imageAlt={seoImageAlt}
         type="product"
-        robots={product.seo?.robots || 'index, follow'}
+        robots={product.seo?.robots || 'index, follow, max-image-preview:large'}
         price={product.price}
         currency="BDT"
-        availability={product.status === 'In Stock' ? 'instock' : 'oos'}
+        availability={socialAvailability}
+        sku={product.sku}
         jsonLd={productJsonLd}
       />
       {/* Breadcrumb */}
