@@ -301,9 +301,13 @@ export default function AdminPage() {
     }
   };
 
-  const handleUpdateCategorySubCategories = async (id, subCategories) => {
+  const handleUpdateCategorySubCategories = async (id, subCategories, byName = false) => {
     try {
-      await api.put(`/admin/categories/${id}`, { subCategories });
+      if (byName) {
+        await api.put('/admin/categories/by-name', { name: id, subCategories });
+      } else {
+        await api.put(`/admin/categories/${id}`, { subCategories });
+      }
       await refreshCategories();
       await loadAllAdminData();
       showToast('Subcategories updated');
@@ -362,7 +366,14 @@ export default function AdminPage() {
     { id: 'coupons', label: t('Offers & Coupons'), icon: Tag, badge: coupons.length },
     { id: 'branches', label: t('Store Branches'), icon: MapPin, badge: branches.length },
     { id: 'announcements', label: t('Navbar Announcements'), icon: Megaphone, badge: announcements.filter((a) => a.active).length },
-    { id: 'categories', label: t('Product Categories'), icon: Layers, badge: ALL_CATEGORIES.length + customCategories.length },
+    {
+      id: 'categories',
+      label: t('Product Categories'),
+      icon: Layers,
+      badge: ALL_CATEGORIES.length + customCategories.filter(
+        (category) => !ALL_CATEGORIES.some((builtIn) => builtIn.name.toLowerCase() === category.name.toLowerCase())
+      ).length,
+    },
     { id: 'builds', label: t('Saved PC Builds'), icon: Cpu, badge: builds.length },
   ];
 
@@ -594,12 +605,25 @@ export default function AdminPage() {
           {activeTab === 'categories' && (
             <AdminCategoriesTab
               categories={[
-                ...ALL_CATEGORIES.map((category) => ({
-                  ...category,
-                  isBuiltIn: true,
-                  subCategories: category.subs,
-                })),
-                ...customCategories,
+                ...ALL_CATEGORIES.map((category) => {
+                  const savedCategory = customCategories.find(
+                    (saved) => saved.name.toLowerCase() === category.name.toLowerCase()
+                  );
+                  const subCategories = savedCategory?.subCategories || category.subs;
+                  return {
+                    ...category,
+                    ...savedCategory,
+                    name: category.name,
+                    isBuiltIn: true,
+                    subs: subCategories,
+                    subCategories,
+                  };
+                }),
+                ...customCategories.filter(
+                  (saved) => !ALL_CATEGORIES.some(
+                    (builtIn) => builtIn.name.toLowerCase() === saved.name.toLowerCase()
+                  )
+                ),
               ]}
               onCreate={handleCreateCategory}
               onToggleActive={handleToggleCategory}

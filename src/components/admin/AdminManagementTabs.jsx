@@ -484,6 +484,7 @@ export function AdminAnnouncementsTab({ announcements, onCreate, onToggleActive,
 export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onUpdateSubCategories, onDelete }) {
   const { t } = useApp();
   const [name, setName] = useState('');
+  const [existingCategoryName, setExistingCategoryName] = useState('');
   const [subCategoriesText, setSubCategoriesText] = useState('');
   const [editingCategoryId, setEditingCategoryId] = useState('');
   const [subCategoryDraft, setSubCategoryDraft] = useState([]);
@@ -491,13 +492,24 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onUpd
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const created = await onCreate({
-      name: name.trim(),
-      subCategories: subCategoriesText.split('\n').map((item) => item.trim()).filter(Boolean),
-    });
-    if (!created) return;
+    const subCategories = subCategoriesText.split('\n').map((item) => item.trim()).filter(Boolean);
+    const saved = existingCategoryName
+      ? await onUpdateSubCategories(existingCategoryName, subCategories, true)
+      : await onCreate({ name: name.trim(), subCategories });
+    if (!saved) return;
     setName('');
+    setExistingCategoryName('');
     setSubCategoriesText('');
+  };
+
+  const handleExistingCategoryChange = (categoryName) => {
+    setExistingCategoryName(categoryName);
+    const selectedCategory = categories.find((category) => category.name === categoryName);
+    setSubCategoriesText(
+      selectedCategory
+        ? (selectedCategory.subCategories || selectedCategory.subs || []).join('\n')
+        : ''
+    );
   };
 
   const startEditingSubCategories = (category) => {
@@ -526,19 +538,38 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onUpd
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <form
         onSubmit={handleSubmit}
-        className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3 h-fit"
+        className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3 h-fit lg:sticky lg:top-28 self-start"
       >
         <h3 className="font-extrabold text-sm flex items-center gap-1.5">
           <Plus className="w-4 h-4 text-[#EF4A23]" /> {t('Create Product Category')}
         </h3>
-        <input
-          required
-          maxLength={50}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t('Category name (e.g. Smart Home)')}
+        <label className="block text-xs font-bold">{t('Select Existing Category (Optional)')}</label>
+        <select
+          value={existingCategoryName}
+          onChange={(e) => handleExistingCategoryChange(e.target.value)}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
-        />
+        >
+          <option value="">{t('Create a new category')}</option>
+          {categories.map((category) => (
+            <option key={String(category._id || category.name)} value={category.name}>
+              {category.name}
+            </option>
+          ))}
+        </select>
+        {existingCategoryName ? (
+          <div className="rounded-xl bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-xs font-bold">
+            {t('Selected Category')}: {existingCategoryName}
+          </div>
+        ) : (
+          <input
+            required
+            maxLength={50}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t('Category name (e.g. Smart Home)')}
+            className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+          />
+        )}
         <label className="block text-xs font-bold">{t('Subcategories (optional, one per line)')}</label>
         <textarea
           rows={5}
@@ -548,17 +579,17 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onUpd
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs resize-y"
         />
         <button className="w-full py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
-          <Plus className="w-4 h-4" /> {t('Create Category')}
+          <Plus className="w-4 h-4" /> {existingCategoryName ? t('Update Category') : t('Create Category')}
         </button>
       </form>
 
-      <div className="lg:col-span-8 space-y-3">
+      <div className="lg:col-span-8 space-y-3 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2">
         <h3 className="font-extrabold text-sm">{t('All Categories')} ({categories.length})</h3>
         {categories.map((category) => {
           const subCategories = category.subCategories || category.subs || [];
           const isBuiltIn = category.isBuiltIn;
           const categoryId = String(category._id || category.name);
-          const isEditing = !isBuiltIn && editingCategoryId === category._id;
+          const isEditing = Boolean(category._id) && editingCategoryId === category._id;
           return (
             <div
               key={categoryId}
@@ -590,12 +621,6 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onUpd
                         {category.active ? t('Active') : t('Paused')}
                       </button>
                       <button
-                        onClick={() => isEditing ? setEditingCategoryId('') : startEditingSubCategories(category)}
-                        className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer"
-                      >
-                        {isEditing ? t('Cancel') : t('Edit Subcategories')}
-                      </button>
-                      <button
                         onClick={() => onDelete(category)}
                         className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
                         title={t('Delete category')}
@@ -603,6 +628,14 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onUpd
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </>
+                  )}
+                  {category._id && (
+                    <button
+                      onClick={() => isEditing ? setEditingCategoryId('') : startEditingSubCategories(category)}
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer"
+                    >
+                      {isEditing ? t('Cancel') : t('Edit Subcategories')}
+                    </button>
                   )}
                 </div>
               </div>

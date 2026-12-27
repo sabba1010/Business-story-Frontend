@@ -481,5 +481,9 @@ export const BANGLA_TRANSLATIONS = {
   'Subcategories updated': 'সাব-ক্যাটাগরি আপডেট হয়েছে',
   'Failed to update subcategories': 'সাব-ক্যাটাগরি আপডেট করা যায়নি',
   'Subcategories must be a list': 'সাব-ক্যাটাগরি তালিকা আকারে দিতে হবে',
+  'Select Existing Category (Optional)': 'আগের ক্যাটাগরি বেছে নিন (ঐচ্ছিক)',
+  'Create a new category': 'নতুন ক্যাটাগরি তৈরি করুন',
+  'Selected Category': 'নির্বাচিত ক্যাটাগরি',
+  'Update Category': 'ক্যাটাগরি আপডেট করুন',
   Cancel: 'বাতিল',
 };
