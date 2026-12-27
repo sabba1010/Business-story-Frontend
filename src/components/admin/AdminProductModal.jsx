@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { X, Plus, Trash2, Save, Sparkles, Globe, CheckCircle2, AlertCircle } from 'lucide-react';
+import { X, Plus, Trash2, Save, Sparkles, Globe, CheckCircle2, AlertCircle, Upload } from 'lucide-react';
 import ProductImage from '../ProductImage';
 import { ALL_CATEGORIES } from '../../utils/categories';
 import { useApp } from '../../context/AppContext';
@@ -7,6 +7,65 @@ import { useApp } from '../../context/AppContext';
 const PC_SLOTS = ['', 'cpu', 'cooler', 'motherboard', 'ram', 'storage', 'gpu', 'psu', 'casing', 'monitor', 'keyboard', 'mouse', 'ups'];
 const STATUSES = ['In Stock', 'Pre-Order', 'Out of Stock', 'Up Coming'];
 const ROBOTS_OPTIONS = ['index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow'];
+const AUTO_SEO_FIELDS = ['metaTitle', 'metaDescription', 'metaKeywordsText', 'canonicalUrl', 'ogImage', 'imageAlt', 'mpn'];
+const MAX_SOURCE_IMAGE_BYTES = 15 * 1024 * 1024;
+const MAX_COMPRESSED_IMAGE_BYTES = 1.5 * 1024 * 1024;
+const MAX_PRODUCT_UPLOAD_BYTES = 4 * 1024 * 1024;
+const MAX_IMAGE_DIMENSION = 1600;
+
+const getEmbeddedImageBytes = (images) =>
+  images.reduce((total, image) => {
+    if (!image.startsWith('data:image/')) return total;
+    const base64 = image.slice(image.indexOf(',') + 1);
+    return total + Math.ceil((base64.length * 3) / 4);
+  }, 0);
+
+function readBlobAsDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Could not read the processed image.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function compressProductImage(file) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    throw new Error('Choose a JPG, PNG, or WebP image.');
+  }
+  if (file.size > MAX_SOURCE_IMAGE_BYTES) {
+    throw new Error('The selected file is over 15 MB.');
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = await new Promise((resolve, reject) => {
+      const loadedImage = new Image();
+      loadedImage.onload = () => resolve(loadedImage);
+      loadedImage.onerror = () => reject(new Error('The selected file could not be opened as an image.'));
+      loadedImage.src = objectUrl;
+    });
+    const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Image processing is unavailable in this browser.');
+
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.8));
+    if (!blob) throw new Error('Could not compress the selected image.');
+    if (blob.size > MAX_COMPRESSED_IMAGE_BYTES) {
+      throw new Error('The image is still too large after compression. Choose a smaller image.');
+    }
+
+    return { dataUrl: await readBlobAsDataUrl(blob), size: blob.size };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
 
 const slugifyLocal = (text = '') =>
   String(text)
@@ -14,6 +73,65 @@ const slugifyLocal = (text = '') =>
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
+
+function generateProductSeo(form) {
+  const name = form.name.trim();
+  if (!name) return null;
+
+  const category = form.category.trim();
+  const subCategory = form.subCategory.trim();
+  const categoryLabel = [category, subCategory].filter(Boolean).join(' / ');
+  const slug = slugifyLocal(name);
+  const priceLabel = Number(form.price) > 0 ? `৳${Number(form.price).toLocaleString('en-IN')}` : '';
+  const features = form.keyFeaturesText
+    .split('\n')
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('. ');
+  const descriptionDetail = features || form.description.replace(/\s+/g, ' ').trim();
+  const priceTitleSuffix = ' Price in Bangladesh | Business Story BD';
+  const brandTitleSuffix = ' | Business Story BD';
+  const titleSuffix = name.length + priceTitleSuffix.length <= 68 ? priceTitleSuffix : brandTitleSuffix;
+  const maxTitleNameLength = 68 - titleSuffix.length;
+  const titlePrefix = name.slice(0, maxTitleNameLength - 3);
+  const titlePrefixEnd = titlePrefix.lastIndexOf(' ');
+  const titleName = name.length > maxTitleNameLength
+    ? `${(titlePrefixEnd > 0 ? titlePrefix.slice(0, titlePrefixEnd) : titlePrefix).trimEnd()}...`
+    : name;
+  const metaTitle = `${titleName}${titleSuffix}`;
+  const fullMetaDescription = `Buy ${name}${priceLabel ? ` at ${priceLabel}` : ''} (${categoryLabel || 'tech product'}) in Bangladesh at a great price. ${descriptionDetail ? `${descriptionDetail}. ` : ''}${form.warranty || 'Official warranty'} and fast nationwide delivery from Business Story BD.`
+    .replace(/\s+/g, ' ')
+    .trim();
+  const metaDescription = fullMetaDescription.length > 158
+    ? `${fullMetaDescription.slice(0, 155).replace(/\s+\S*$/, '').trimEnd()}...`
+    : fullMetaDescription;
+  const metaKeywordsText = [
+    name,
+    `${name} price in Bangladesh`,
+    `${name} price in BD`,
+    form.brand,
+    subCategory,
+    form.category,
+    `${form.brand} ${subCategory || category} Bangladesh`,
+    'Business Story BD',
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  return {
+    slug,
+    seo: {
+      metaTitle,
+      metaDescription,
+      metaKeywordsText,
+      canonicalUrl: `https://businessstorybd.com/product/${slug}`,
+      imageAlt: `${name} ${categoryLabel} - Business Story BD`,
+      ogImage: form.images.find((url) => url.trim() && !url.startsWith('data:image/')) || 'https://businessstorybd.com/og-business-story-bd.png',
+      mpn: form.sku.trim(),
+    },
+  };
+}
 
 function buildInitialState(product) {
   if (!product) {
@@ -107,17 +225,98 @@ function buildInitialState(product) {
 }
 
 export default function AdminProductModal({ open, product, onClose, onSave, categories = ALL_CATEGORIES }) {
-  const { t } = useApp();
+  const { t, showToast } = useApp();
   const [form, setForm] = useState(() => buildInitialState(product));
   const [modalTab, setModalTab] = useState('basic');
   const [saving, setSaving] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [manualSeoFields, setManualSeoFields] = useState({});
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
 
   useEffect(() => {
-    setForm(buildInitialState(product));
+    const initialForm = buildInitialState(product);
+    setForm(initialForm);
+    setManualSeoFields(
+      Object.fromEntries(AUTO_SEO_FIELDS.map((field) => [field, Boolean(initialForm.seo[field])]))
+    );
+    setSlugManuallyEdited(Boolean(initialForm.slug));
     setModalTab('basic');
   }, [product, open]);
 
   const isEdit = Boolean(product?._id);
+
+  const handleImageFilesChange = async (event) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (files.length === 0) return;
+
+    setUploadingImages(true);
+    try {
+      const uploadedImages = [];
+      const errors = [];
+      for (const file of files) {
+        try {
+          uploadedImages.push({ ...await compressProductImage(file), name: file.name });
+        } catch (error) {
+          errors.push(`${file.name}: ${error.message}`);
+        }
+      }
+
+      let availableBytes = MAX_PRODUCT_UPLOAD_BYTES - getEmbeddedImageBytes(form.images);
+      const acceptedImages = [];
+      for (const image of uploadedImages) {
+        if (image.size > availableBytes) {
+          errors.push(`${image.name}: this product's uploaded images may not exceed 4 MB after compression.`);
+          continue;
+        }
+        acceptedImages.push(image.dataUrl);
+        availableBytes -= image.size;
+      }
+
+      if (acceptedImages.length > 0) {
+        setForm((previous) => ({
+          ...previous,
+          images: [...previous.images.filter((url) => url.trim()), ...acceptedImages],
+        }));
+        showToast(`${acceptedImages.length} image${acceptedImages.length === 1 ? '' : 's'} added. Save the product to keep them.`, 'success');
+      }
+      if (errors.length > 0) showToast(errors.join(' '), 'error');
+    } finally {
+      setUploadingImages(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const generated = generateProductSeo(form);
+    if (!generated) return;
+
+    setForm((prev) => {
+      const seo = { ...prev.seo };
+      for (const field of AUTO_SEO_FIELDS) {
+        if (!manualSeoFields[field]) seo[field] = generated.seo[field];
+      }
+      const slug = slugManuallyEdited ? prev.slug : generated.slug;
+      if (slug === prev.slug && AUTO_SEO_FIELDS.every((field) => seo[field] === prev.seo[field])) {
+        return prev;
+      }
+      return { ...prev, slug, seo };
+    });
+  }, [
+    open,
+    form.name,
+    form.category,
+    form.subCategory,
+    form.brand,
+    form.price,
+    form.keyFeaturesText,
+    form.description,
+    form.warranty,
+    form.images,
+    form.sku,
+    manualSeoFields,
+    slugManuallyEdited,
+  ]);
 
   // Live SEO Audit Score (out of 100)
   const seoAudit = useMemo(() => {
@@ -143,48 +342,20 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
   if (!open) return null;
 
   const autoGenerateSeo = () => {
-    const name = form.name.trim() || 'Tech Product';
-    const priceLabel = Number(form.price) > 0 ? `৳${Number(form.price).toLocaleString('en-IN')}` : '';
-    const firstFeats = form.keyFeaturesText
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .slice(0, 2)
-      .join('. ');
-
-    const metaTitle = `${name} Price in Bangladesh | Business Story BD`.slice(0, 68);
-    const metaDescription = `Buy ${name}${priceLabel ? ` at ${priceLabel}` : ''} in Bangladesh. ${firstFeats || form.description || ''} ${form.warranty || 'Official Warranty'} & fast delivery from Business Story BD.`
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 158);
-    const keywords = [
-      name,
-      `${name} price in bd`,
-      `${name} price in bangladesh`,
-      form.brand,
-      form.subCategory,
-      form.category,
-      `${form.brand} ${form.subCategory || form.category} Bangladesh`,
-      'Business Story BD',
-      'businessstorybd.com',
-    ]
-      .filter(Boolean)
-      .join(', ');
-
+    const generated = generateProductSeo(form);
+    if (!generated) return;
+    setManualSeoFields({});
+    setSlugManuallyEdited(false);
     setForm((prev) => ({
       ...prev,
-      slug: prev.slug || slugifyLocal(name),
-      seo: {
-        ...prev.seo,
-        metaTitle,
-        metaDescription,
-        metaKeywordsText: keywords,
-        canonicalUrl: prev.seo.canonicalUrl || `https://businessstorybd.com/product/${prev.slug || slugifyLocal(name)}`,
-        imageAlt: prev.seo.imageAlt || `${name} Price in Bangladesh - Business Story BD`,
-        ogImage: prev.seo.ogImage || prev.images.find((u) => u.trim()) || 'https://businessstorybd.com/og-business-story-bd.png',
-        mpn: prev.seo.mpn || prev.sku || '',
-      },
+      slug: generated.slug,
+      seo: { ...prev.seo, ...generated.seo },
     }));
+  };
+
+  const handleSeoChange = (field, value) => {
+    setManualSeoFields((prev) => ({ ...prev, [field]: true }));
+    setForm((prev) => ({ ...prev, seo: { ...prev.seo, [field]: value } }));
   };
 
   const handleSpecGroupName = (gi, val) => {
@@ -373,7 +544,10 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   <label className="block text-xs font-bold mb-1">{t('SEO URL Slug')}</label>
                   <input
                     value={form.slug}
-                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                    onChange={(e) => {
+                      setSlugManuallyEdited(true);
+                      setForm({ ...form, slug: e.target.value });
+                    }}
                     placeholder={t('auto-generated-from-name')}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
                   />
@@ -394,7 +568,17 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   <label className="block text-xs font-bold mb-1">{t('Category')} *</label>
                   <select
                     value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                    onChange={(e) => {
+                      const category = e.target.value;
+                      const selectedCategory = categories.find((item) => item.name === category);
+                      setForm({
+                        ...form,
+                        category,
+                        subCategory: category === form.category
+                          ? form.subCategory
+                          : selectedCategory?.subs?.[0] || '',
+                      });
+                    }}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   >
                     {categories.map((category) => (
@@ -526,14 +710,31 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-bold">Product Image URLs (Gallery)</label>
-                  <button
-                    type="button"
-                    onClick={() => setForm({ ...form, images: [...form.images, ''] })}
-                    className="text-xs font-bold text-[#EF4A23] flex items-center gap-1 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Add Image URL
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <label className={`text-xs font-bold flex items-center gap-1 ${uploadingImages ? 'text-slate-400 cursor-wait' : 'text-[#EF4A23] cursor-pointer'}`}>
+                      <Upload className="w-3.5 h-3.5" />
+                      {uploadingImages ? 'Optimizing images...' : 'Upload from PC'}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        disabled={uploadingImages}
+                        onChange={handleImageFilesChange}
+                        className="sr-only"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, images: [...form.images, ''] })}
+                      className="text-xs font-bold text-[#EF4A23] flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Image URL
+                    </button>
+                  </div>
                 </div>
+                <p className="text-[11px] text-slate-500 mb-2">
+                  JPG, PNG, or WebP. Images are resized and compressed before saving; uploaded images are limited to 4 MB total per product.
+                </p>
                 <div className="space-y-2.5">
                   {form.images.map((url, idx) => (
                     <div key={idx} className="flex items-center gap-2.5">
@@ -764,6 +965,9 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   <Sparkles className="w-3.5 h-3.5" /> Auto-Generate SEO
                 </button>
               </div>
+              <p className="text-[11px] text-slate-500">
+                SEO fields update automatically from the product name, category, price, features, and warranty. Manually edited fields are kept.
+              </p>
 
               {/* Google SERP Live Preview */}
               <div className="p-4 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
@@ -793,7 +997,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   </div>
                   <input
                     value={form.seo.metaTitle}
-                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, metaTitle: e.target.value } })}
+                    onChange={(e) => handleSeoChange('metaTitle', e.target.value)}
                     placeholder="e.g. ASUS ROG Strix RTX 4070 Price in Bangladesh | Business Story BD"
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   />
@@ -809,7 +1013,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   <textarea
                     rows={3}
                     value={form.seo.metaDescription}
-                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, metaDescription: e.target.value } })}
+                    onChange={(e) => handleSeoChange('metaDescription', e.target.value)}
                     placeholder="Compelling search snippet mentioning price in BDT, warranty & key specs..."
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   />
@@ -819,7 +1023,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   <label className="block text-xs font-bold mb-1">Focus Keywords (comma-separated)</label>
                   <input
                     value={form.seo.metaKeywordsText}
-                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, metaKeywordsText: e.target.value } })}
+                    onChange={(e) => handleSeoChange('metaKeywordsText', e.target.value)}
                     placeholder="rtx 4070 price in bd, asus graphics card bangladesh, gaming gpu"
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   />
@@ -829,7 +1033,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   <label className="block text-xs font-bold mb-1">Image Alt Text</label>
                   <input
                     value={form.seo.imageAlt}
-                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, imageAlt: e.target.value } })}
+                    onChange={(e) => handleSeoChange('imageAlt', e.target.value)}
                     placeholder="Descriptive alt text for Google Images"
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   />
@@ -852,7 +1056,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   <label className="block text-xs font-bold mb-1">Open Graph Image URL (Social Preview)</label>
                   <input
                     value={form.seo.ogImage}
-                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, ogImage: e.target.value } })}
+                    onChange={(e) => handleSeoChange('ogImage', e.target.value)}
                     placeholder="Defaults to first product image"
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   />
@@ -862,7 +1066,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   <label className="block text-xs font-bold mb-1">Canonical URL (Optional Override)</label>
                   <input
                     value={form.seo.canonicalUrl}
-                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, canonicalUrl: e.target.value } })}
+                    onChange={(e) => handleSeoChange('canonicalUrl', e.target.value)}
                     placeholder="Auto-generated from product slug"
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   />
@@ -872,7 +1076,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   <label className="block text-xs font-bold mb-1">MPN (Manufacturer Part #)</label>
                   <input
                     value={form.seo.mpn}
-                    onChange={(e) => setForm({ ...form, seo: { ...form.seo, mpn: e.target.value } })}
+                    onChange={(e) => handleSeoChange('mpn', e.target.value)}
                     placeholder="Defaults to SKU"
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   />
