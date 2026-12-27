@@ -481,10 +481,13 @@ export function AdminAnnouncementsTab({ announcements, onCreate, onToggleActive,
 }
 
 // ==================== 5. PRODUCT CATEGORIES ====================
-export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onDelete }) {
+export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onUpdateSubCategories, onDelete }) {
   const { t } = useApp();
   const [name, setName] = useState('');
   const [subCategoriesText, setSubCategoriesText] = useState('');
+  const [editingCategoryId, setEditingCategoryId] = useState('');
+  const [subCategoryDraft, setSubCategoryDraft] = useState([]);
+  const [newSubCategory, setNewSubCategory] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -495,6 +498,28 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onDel
     if (!created) return;
     setName('');
     setSubCategoriesText('');
+  };
+
+  const startEditingSubCategories = (category) => {
+    setEditingCategoryId(category._id);
+    setSubCategoryDraft([...(category.subCategories || category.subs || [])]);
+    setNewSubCategory('');
+  };
+
+  const addSubCategory = (e) => {
+    e.preventDefault();
+    const value = newSubCategory.trim();
+    if (!value || subCategoryDraft.some((item) => item.toLowerCase() === value.toLowerCase())) return;
+    setSubCategoryDraft((current) => [...current, value]);
+    setNewSubCategory('');
+  };
+
+  const saveSubCategories = async (categoryId) => {
+    const saved = await onUpdateSubCategories(categoryId, subCategoryDraft);
+    if (saved) {
+      setEditingCategoryId('');
+      setSubCategoryDraft([]);
+    }
   };
 
   return (
@@ -514,11 +539,12 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onDel
           placeholder={t('Category name (e.g. Smart Home)')}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
         />
+        <label className="block text-xs font-bold">{t('Subcategories (optional, one per line)')}</label>
         <textarea
           rows={5}
           value={subCategoriesText}
           onChange={(e) => setSubCategoriesText(e.target.value)}
-          placeholder={t('Subcategories (optional, one per line)')}
+          placeholder={t('Example subcategories, one per line')}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs resize-y"
         />
         <button className="w-full py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
@@ -527,46 +553,105 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onDel
       </form>
 
       <div className="lg:col-span-8 space-y-3">
-        {categories.length === 0 ? (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">
-            {t('No custom categories yet.')}
-          </div>
-        ) : (
-          categories.map((category) => (
+        <h3 className="font-extrabold text-sm">{t('All Categories')} ({categories.length})</h3>
+        {categories.map((category) => {
+          const subCategories = category.subCategories || category.subs || [];
+          const isBuiltIn = category.isBuiltIn;
+          const categoryId = String(category._id || category.name);
+          const isEditing = !isBuiltIn && editingCategoryId === category._id;
+          return (
             <div
-              key={category._id}
-              className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4"
+              key={categoryId}
+              className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800"
             >
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="text-xs font-bold">{category.name}</div>
-                <div className="text-[11px] text-slate-500">
-                  {category.subCategories?.length
-                    ? category.subCategories.join(' · ')
-                    : t('No subcategories')}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-center gap-2 text-xs font-bold">
+                    {category.name}
+                    <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+                      {isBuiltIn ? t('Built-in') : t('Custom')}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    {subCategories.length ? subCategories.join(' · ') : t('No subcategories')}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {!isBuiltIn && (
+                    <>
+                      <button
+                        onClick={() => onToggleActive(category._id, !category.active)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                          category.active
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                        }`}
+                      >
+                        {category.active ? t('Active') : t('Paused')}
+                      </button>
+                      <button
+                        onClick={() => isEditing ? setEditingCategoryId('') : startEditingSubCategories(category)}
+                        className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer"
+                      >
+                        {isEditing ? t('Cancel') : t('Edit Subcategories')}
+                      </button>
+                      <button
+                        onClick={() => onDelete(category)}
+                        className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+                        title={t('Delete category')}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => onToggleActive(category._id, !category.active)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                    category.active
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                      : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
-                  }`}
-                >
-                  {category.active ? t('Active') : t('Paused')}
-                </button>
-                <button
-                  onClick={() => onDelete(category)}
-                  className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
-                  title="Delete category"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
+              {isEditing && (
+                <div className="mt-4 border-t border-slate-100 dark:border-slate-800 pt-3 space-y-2">
+                  <div className="text-xs font-bold">{t('Manage Subcategories')}</div>
+                  {subCategoryDraft.map((subCategory, index) => (
+                    <div key={`${subCategory}-${index}`} className="flex items-center gap-2">
+                      <input
+                        value={subCategory}
+                        onChange={(e) => setSubCategoryDraft((current) =>
+                          current.map((item, itemIndex) => itemIndex === index ? e.target.value : item)
+                        )}
+                        maxLength={50}
+                        className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setSubCategoryDraft((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                        className="p-2 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+                        title={t('Remove subcategory')}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                  <form onSubmit={addSubCategory} className="flex gap-2">
+                    <input
+                      value={newSubCategory}
+                      onChange={(e) => setNewSubCategory(e.target.value)}
+                      maxLength={50}
+                      placeholder={t('New subcategory name')}
+                      className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                    />
+                    <button className="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </form>
+                  <button
+                    onClick={() => saveSubCategories(category._id)}
+                    className="px-4 py-2 rounded-lg bg-[#EF4A23] text-white text-xs font-bold cursor-pointer"
+                  >
+                    {t('Save Subcategories')}
+                  </button>
+                </div>
+              )}
             </div>
-          ))
-        )}
+          );
+        })}
       </div>
     </div>
   );

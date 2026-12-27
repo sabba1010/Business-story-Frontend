@@ -362,7 +362,7 @@ export default function AdminPage() {
     { id: 'coupons', label: t('Offers & Coupons'), icon: Tag, badge: coupons.length },
     { id: 'branches', label: t('Store Branches'), icon: MapPin, badge: branches.length },
     { id: 'announcements', label: t('Navbar Announcements'), icon: Megaphone, badge: announcements.filter((a) => a.active).length },
-    { id: 'categories', label: t('Product Categories'), icon: Layers, badge: customCategories.length },
+    { id: 'categories', label: t('Product Categories'), icon: Layers, badge: ALL_CATEGORIES.length + customCategories.length },
     { id: 'builds', label: t('Saved PC Builds'), icon: Cpu, badge: builds.length },
   ];
 
