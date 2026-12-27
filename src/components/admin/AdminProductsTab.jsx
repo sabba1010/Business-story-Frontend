@@ -10,6 +10,7 @@ import {
   Minus,
 } from 'lucide-react';
 import { formatBDT, getStatusBadgeClass } from '../../utils/format';
+import { useApp } from '../../context/AppContext';
 import ProductImage from '../ProductImage';
 
 export default function AdminProductsTab({
@@ -20,6 +21,7 @@ export default function AdminProductsTab({
   onQuickPatch,
   onExportCsv,
 }) {
+  const { t } = useApp();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [quickFilter, setQuickFilter] = useState('All');
@@ -59,7 +61,7 @@ export default function AdminProductsTab({
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, SKU, brand..."
+              placeholder={t('Search product name, SKU, or brand...')}
               className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
             />
           </div>
@@ -69,8 +71,10 @@ export default function AdminProductsTab({
             onChange={(e) => setCategoryFilter(e.target.value)}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
           >
-            {categories.map((c) => (
-              <option key={c} value={c}>{c === 'All' ? 'All Categories' : c}</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category === 'All' ? t('All Categories') : category}
+              </option>
             ))}
           </select>
 
@@ -79,8 +83,10 @@ export default function AdminProductsTab({
             onChange={(e) => setQuickFilter(e.target.value)}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
           >
-            {['All', 'Low Stock', 'Out of Stock', 'Featured', 'Flash Deal'].map((f) => (
-              <option key={f} value={f}>{f === 'All' ? 'All Inventory' : f}</option>
+            {['All', 'Low Stock', 'Out of Stock', 'Featured', 'Flash Deal'].map((filter) => (
+              <option key={filter} value={filter}>
+                {filter === 'All' ? t('All Inventory') : t(filter)}
+              </option>
             ))}
           </select>
         </div>
@@ -90,13 +96,13 @@ export default function AdminProductsTab({
             onClick={() => onExportCsv(filtered)}
             className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-[#EF4A23] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Export CSV
+            <Download className="w-3.5 h-3.5" /> {t('Export CSV')}
           </button>
           <button
             onClick={onAddNew}
             className="px-4 py-2 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-md shadow-orange-500/20"
           >
-            <Plus className="w-4 h-4" /> Add Product
+            <Plus className="w-4 h-4" /> {t('Add product')}
           </button>
         </div>
       </div>
@@ -106,14 +112,14 @@ export default function AdminProductsTab({
         <table className="w-full min-w-[920px] text-left text-xs">
           <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase">
             <tr>
-              <th className="p-3.5">Product &amp; SKU</th>
-              <th className="p-3.5">Category / Slot</th>
-              <th className="p-3.5">Cash / Regular</th>
-              <th className="p-3.5">Live Stock</th>
-              <th className="p-3.5">Status</th>
-              <th className="p-3.5 text-center">SEO</th>
-              <th className="p-3.5 text-center">Flags</th>
-              <th className="p-3.5 text-right">Actions</th>
+              <th className="p-3.5">{t('Product & SKU')}</th>
+              <th className="p-3.5">{t('Category / Slot')}</th>
+              <th className="p-3.5">{t('Current / Regular price')}</th>
+              <th className="p-3.5">{t('Stock')}</th>
+              <th className="p-3.5">{t('Status')}</th>
+              <th className="p-3.5 text-center">{t('SEO')}</th>
+              <th className="p-3.5 text-center">{t('Store display')}</th>
+              <th className="p-3.5 text-right">{t('Actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -155,7 +161,7 @@ export default function AdminProductsTab({
                         });
                       }}
                       className="p-1 hover:text-[#EF4A23] cursor-pointer"
-                      title="Decrease stock"
+                      title={t('Decrease stock by one')}
                     >
                       <Minus className="w-3 h-3" />
                     </button>
@@ -168,7 +174,7 @@ export default function AdminProductsTab({
                         onQuickPatch(p._id, { stock: nextStock, status: 'In Stock' });
                       }}
                       className="p-1 hover:text-emerald-500 cursor-pointer"
-                      title="Increase stock"
+                      title={t('Increase stock by one')}
                     >
                       <Plus className="w-3 h-3" />
                     </button>
@@ -176,7 +182,7 @@ export default function AdminProductsTab({
                 </td>
                 <td className="p-3.5">
                   <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getStatusBadgeClass(p.status)}`}>
-                    {p.status}
+                    {t(p.status)}
                   </span>
                 </td>
                 <td className="p-3.5 text-center">
@@ -189,7 +195,7 @@ export default function AdminProductsTab({
                     </span>
                   ) : (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                      Auto
+                      {t('Automatic')}
                     </span>
                   )}
                 </td>
@@ -197,7 +203,7 @@ export default function AdminProductsTab({
                   <div className="flex items-center justify-center gap-1.5">
                     <button
                       onClick={() => onQuickPatch(p._id, { featured: !p.featured })}
-                      title="Toggle Featured"
+                      title={p.featured ? t('Remove from homepage feature') : t('Show on homepage')}
                       className={`p-1.5 rounded-lg border transition cursor-pointer ${
                         p.featured
                           ? 'bg-amber-500/15 text-amber-500 border-amber-500/40'
@@ -208,7 +214,7 @@ export default function AdminProductsTab({
                     </button>
                     <button
                       onClick={() => onQuickPatch(p._id, { flashDeal: !p.flashDeal })}
-                      title="Toggle Flash Deal"
+                      title={p.flashDeal ? t('Remove flash deal') : t('Mark as flash deal')}
                       className={`p-1.5 rounded-lg border transition cursor-pointer ${
                         p.flashDeal
                           ? 'bg-orange-500/15 text-[#EF4A23] border-[#EF4A23]/40'
@@ -225,12 +231,12 @@ export default function AdminProductsTab({
                       onClick={() => onEdit(p)}
                       className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-[#081621] hover:text-white font-bold inline-flex items-center gap-1 cursor-pointer transition"
                     >
-                      <Pencil className="w-3.5 h-3.5" /> Edit
+                      <Pencil className="w-3.5 h-3.5" /> {t('Edit')}
                     </button>
                     <button
                       onClick={() => onDelete(p._id, p.name)}
                       className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer"
-                      title="Delete Product"
+                      title={t('Delete product')}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -241,7 +247,11 @@ export default function AdminProductsTab({
           </tbody>
         </table>
         {filtered.length === 0 && (
-          <div className="p-10 text-center text-sm text-slate-500">No products match your current filters.</div>
+          <div className="p-10 text-center text-sm text-slate-500">
+            {products.length === 0
+              ? t('No products yet. Add your first product to start your catalog.')
+              : t('No products match your current filters.')}
+          </div>
         )}
       </div>
     </div>

@@ -17,8 +17,10 @@ export default function OffersPage() {
         setOffers(offRes.data.offers || []);
         setFlashDeals(prodRes.data.products || []);
       }
-    );
-  }, []);
+    ).catch((err) => {
+      showToast(err.response?.data?.message || 'Failed to load offers', 'error');
+    });
+  }, [showToast]);
 
   const copyCode = (code) => {
     navigator.clipboard?.writeText(code).catch(() => {});
@@ -42,8 +44,13 @@ export default function OffersPage() {
       </div>
 
       {/* Promo Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {offers.map((offer) => (
+      {offers.length === 0 ? (
+        <div className="rounded-2xl p-8 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-500">
+          {t('No active offers. Please check back later.')}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {offers.map((offer) => (
           <div
             key={offer.id}
             className={`rounded-3xl p-6 text-white bg-gradient-to-br ${offer.accent} shadow-lg flex flex-col justify-between gap-4`}
@@ -75,11 +82,12 @@ export default function OffersPage() {
               </Link>
             </div>
           </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Flash Deal Products */}
-      <section>
+      {flashDeals.length > 0 && <section>
         <div className="flex items-center gap-2 mb-5">
           <Flame className="w-6 h-6 text-[#EF4A23]" />
           <h2 className="text-2xl font-extrabold">{t('Hot Flash Deal Products')}</h2>
@@ -89,7 +97,7 @@ export default function OffersPage() {
             <ProductCard key={p._id} product={p} />
           ))}
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

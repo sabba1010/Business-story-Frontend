@@ -15,6 +15,7 @@ const FALLBACK_BRANCHES = [
 export default function CheckoutPage() {
   const { cart, cartSubtotal, clearCart, user, showToast, t } = useApp();
   const [branchNames, setBranchNames] = useState(FALLBACK_BRANCHES);
+  const [availableCoupons, setAvailableCoupons] = useState([]);
 
   const [form, setForm] = useState({
     name: user?.name || '',
@@ -38,6 +39,16 @@ export default function CheckoutPage() {
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    api
+      .get('/store/offers')
+      .then((res) => setAvailableCoupons(res.data.offers || []))
+      .catch((err) => {
+        showToast(err.response?.data?.message || 'Failed to load active coupons', 'error');
+      });
+  }, [showToast]);
+
   const [paymentMethod, setPaymentMethod] = useState('COD');
   const [transactionId, setTransactionId] = useState('');
   const [couponInput, setCouponInput] = useState('');
@@ -47,14 +58,17 @@ export default function CheckoutPage() {
 
   const deliveryFee =
     form.deliveryZone === 'store_pickup' ? 0 : form.deliveryZone === 'outside_dhaka' ? 120 : 60;
-  const discount = appliedCoupon?.discount || 0;
+  const discount = appliedCoupon?.freeShipping ? deliveryFee : appliedCoupon?.discount || 0;
   const grandTotal = Math.max(0, cartSubtotal + deliveryFee - discount);
 
-  const handleApplyCoupon = async () => {
-    if (!couponInput.trim()) return;
+  const handleApplyCoupon = async (codeToApply = couponInput) => {
+    const code = codeToApply.trim();
+    if (!code) return;
+    setCouponInput(code);
+    setAppliedCoupon(null);
     try {
       const res = await api.post('/orders/validate-coupon', {
-        code: couponInput.trim(),
+        code,
         subtotal: cartSubtotal,
         deliveryFee,
       });
@@ -309,8 +323,11 @@ export default function CheckoutPage() {
                   <input
                     type="text"
                     value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder={t('Promo code (PCBUILD1000)')}
+                    onChange={(e) => {
+                      setCouponInput(e.target.value);
+                      setAppliedCoupon(null);
+                    }}
+                    placeholder={t('Enter an active coupon code')}
                     className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs uppercase outline-none focus:border-[#EF4A23]"
                   />
                 </div>
@@ -323,16 +340,20 @@ export default function CheckoutPage() {
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5 text-[10px]">
-                {['PCBUILD1000', 'WELCOME500', 'FREESHIP'].map((c) => (
-                  <button
-                    type="button"
-                    key={c}
-                    onClick={() => setCouponInput(c)}
-                    className="px-2 py-0.5 rounded bg-orange-500/10 text-[#EF4A23] font-bold cursor-pointer"
-                  >
-                    {c}
-                  </button>
-                ))}
+                {availableCoupons.length > 0 ? (
+                  availableCoupons.map((offer) => (
+                    <button
+                      type="button"
+                      key={offer.id}
+                      onClick={() => handleApplyCoupon(offer.couponCode)}
+                      className="px-2 py-1 rounded bg-orange-500/10 text-[#EF4A23] font-bold cursor-pointer"
+                    >
+                      {offer.couponCode}
+                    </button>
+                  ))
+                ) : (
+                  <span className="text-slate-500">{t('No active coupon codes right now.')}</span>
+                )}
               </div>
             </div>
 

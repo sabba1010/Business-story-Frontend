@@ -216,21 +216,32 @@ export default function AdminPage() {
       await api.post('/admin/coupons', data);
       showToast(`Coupon ${data.code} is now live!`);
       await loadAllAdminData();
+      return true;
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to create coupon', 'error');
+      return false;
     }
   };
 
   const handleToggleCoupon = async (id, active) => {
-    await api.put(`/admin/coupons/${id}`, { active });
-    showToast(active ? 'Coupon activated' : 'Coupon paused');
-    await loadAllAdminData();
+    try {
+      await api.put(`/admin/coupons/${id}`, { active });
+      showToast(active ? 'Coupon activated' : 'Coupon paused');
+      await loadAllAdminData();
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to update coupon', 'error');
+    }
   };
 
   const handleDeleteCoupon = async (id) => {
-    await api.delete(`/admin/coupons/${id}`);
-    showToast('Coupon deleted');
-    await loadAllAdminData();
+    if (!window.confirm('Delete this coupon permanently?')) return;
+    try {
+      await api.delete(`/admin/coupons/${id}`);
+      showToast('Coupon deleted');
+      await loadAllAdminData();
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to delete coupon', 'error');
+    }
   };
 
   const handleCreateBranch = async (data) => {
@@ -355,27 +366,35 @@ export default function AdminPage() {
 
   const unansweredCount = analytics?.summary?.unansweredQuestions || 0;
   const lowStockCount = analytics?.summary?.lowStockCount || 0;
+  const pendingOrdersCount = orders.filter((order) => order.status === 'Pending').length;
 
   const SIDEBAR_ITEMS = [
     { id: 'overview', label: t('Overview & Analytics'), icon: LayoutDashboard },
-    { id: 'chat', label: t('Live Support Chat'), icon: Headphones, badge: unreadChats > 0 ? `${unreadChats} ${t('new')}` : undefined },
-    { id: 'products', label: t('Products & Stock'), icon: Package, badge: lowStockCount > 0 ? `${lowStockCount} ${t('low')}` : products.length },
-    { id: 'orders', label: t('Orders & Invoices'), icon: ShoppingBag, badge: orders.length },
-    { id: 'users', label: t('Customers & Roles'), icon: Users, badge: users.length },
-    { id: 'feedback', label: t('Q&A & Reviews'), icon: MessageSquare, badge: unansweredCount > 0 ? `${unansweredCount} ${t('new')}` : feedback.questions.length },
-    { id: 'coupons', label: t('Offers & Coupons'), icon: Tag, badge: coupons.length },
-    { id: 'branches', label: t('Store Branches'), icon: MapPin, badge: branches.length },
-    { id: 'announcements', label: t('Navbar Announcements'), icon: Megaphone, badge: announcements.filter((a) => a.active).length },
+    { id: 'chat', label: t('Live Support Chat'), icon: Headphones, badge: unreadChats > 0 ? `${unreadChats} ${t('unread')}` : undefined },
+    { id: 'products', label: t('Products & Stock'), icon: Package, badge: lowStockCount > 0 ? `${lowStockCount} ${t('low stock')}` : undefined },
+    { id: 'orders', label: t('Orders & Invoices'), icon: ShoppingBag, badge: pendingOrdersCount > 0 ? `${pendingOrdersCount} ${t('pending')}` : undefined },
+    { id: 'users', label: t('Customers & Roles'), icon: Users },
+    { id: 'feedback', label: t('Q&A & Reviews'), icon: MessageSquare, badge: unansweredCount > 0 ? `${unansweredCount} ${t('needs reply')}` : undefined },
+    { id: 'coupons', label: t('Offers & Coupons'), icon: Tag },
+    { id: 'branches', label: t('Store Branches'), icon: MapPin },
+    { id: 'announcements', label: t('Navbar Announcements'), icon: Megaphone },
     {
       id: 'categories',
       label: t('Product Categories'),
       icon: Layers,
-      badge: ALL_CATEGORIES.length + customCategories.filter(
-        (category) => !ALL_CATEGORIES.some((builtIn) => builtIn.name.toLowerCase() === category.name.toLowerCase())
-      ).length,
     },
-    { id: 'builds', label: t('Saved PC Builds'), icon: Cpu, badge: builds.length },
+    { id: 'builds', label: t('Saved PC Builds'), icon: Cpu },
   ];
+
+  const SIDEBAR_GROUPS = [
+    { label: t('Store operations'), ids: ['overview', 'products', 'orders'] },
+    { label: t('Customer support'), ids: ['chat', 'users', 'feedback'] },
+    { label: t('Store setup'), ids: ['categories', 'branches', 'builds'] },
+    { label: t('Marketing'), ids: ['coupons', 'announcements'] },
+  ].map((group) => ({
+    ...group,
+    items: group.ids.map((id) => SIDEBAR_ITEMS.find((item) => item.id === id)),
+  }));
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 py-6">
@@ -393,35 +412,67 @@ export default function AdminPage() {
               </div>
             </div>
 
-            <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
-              {SIDEBAR_ITEMS.map((item) => {
-                const active = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setActiveTab(item.id)}
-                    className={`shrink-0 lg:w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition cursor-pointer ${
-                      active
-                        ? 'bg-[#EF4A23] text-white shadow-md shadow-orange-500/25'
-                        : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <item.icon className="w-4 h-4 shrink-0" />
-                      <span>{item.label}</span>
-                    </span>
-                    {item.badge !== undefined && (
-                      <span
-                        className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${
-                          active ? 'bg-black/25 text-white' : 'bg-white/10 text-slate-300'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+            <div className="lg:hidden">
+              <label htmlFor="admin-section-select" className="sr-only">
+                {t('Go to section')}
+              </label>
+              <select
+                id="admin-section-select"
+                value={activeTab}
+                onChange={(event) => setActiveTab(event.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border border-white/15 bg-slate-800 text-white text-sm font-bold"
+              >
+                {SIDEBAR_GROUPS.map((group) => (
+                  <optgroup key={group.label} label={group.label}>
+                    {group.items.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.label}{item.badge ? ` — ${item.badge}` : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+
+            <nav className="hidden lg:block space-y-3" aria-label={t('Admin sections')}>
+              {SIDEBAR_GROUPS.map((group) => (
+                <div key={group.label}>
+                  <div className="px-3 mb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    {group.label}
+                  </div>
+                  <div className="space-y-1">
+                    {group.items.map((item) => {
+                      const active = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => setActiveTab(item.id)}
+                          aria-current={active ? 'page' : undefined}
+                          className={`w-full px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition cursor-pointer ${
+                            active
+                              ? 'bg-[#EF4A23] text-white shadow-md shadow-orange-500/25'
+                              : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <item.icon className="w-4 h-4 shrink-0" />
+                            <span>{item.label}</span>
+                          </span>
+                          {item.badge && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${
+                                active ? 'bg-black/25 text-white' : 'bg-white/10 text-slate-300'
+                              }`}
+                            >
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </nav>
 
             <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2">
@@ -429,14 +480,15 @@ export default function AdminPage() {
                 onClick={() => setProductModal({ open: true, product: null })}
                 className="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-[#EF4A23] text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition"
               >
-                <Plus className="w-3.5 h-3.5" /> {t('Product')}
+                <Plus className="w-3.5 h-3.5" /> {t('Add product')}
               </button>
               <button
                 onClick={loadAllAdminData}
                 disabled={loading}
+                title={t('Refresh data')}
                 className="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('Sync')}
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('Refresh data')}
               </button>
             </div>
           </div>
@@ -451,7 +503,7 @@ export default function AdminPage() {
                 {SIDEBAR_ITEMS.find((i) => i.id === activeTab)?.label}
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {t('Real-time MongoDB sync — all changes & SEO reflect immediately on businessstorybd.com')}
+                {t('Choose a section to manage that part of your store.')}
               </p>
             </div>
             <button
@@ -469,6 +521,7 @@ export default function AdminPage() {
                 handleQuickPatchProduct(id, { stock: nextStock, status: 'In Stock' })
               }
               onNavigateTab={setActiveTab}
+              onAddProduct={() => setProductModal({ open: true, product: null })}
               onInspectOrder={(ord) => {
                 setSelectedOrder(ord);
                 setActiveTab('orders');

@@ -15,6 +15,28 @@ import {
 import { formatBDT } from '../../utils/format';
 import { useApp } from '../../context/AppContext';
 
+function getLocalDateInputValue(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function getDefaultCouponForm() {
+  const validUntil = new Date();
+  validUntil.setDate(validUntil.getDate() + 30);
+
+  return {
+    code: '',
+    title: '',
+    subtitle: '',
+    type: 'flat',
+    value: 500,
+    maxDiscount: 2000,
+    minOrder: 5000,
+    validUntil: getLocalDateInputValue(validUntil),
+    usageLimit: 0,
+    badge: 'SPECIAL',
+  };
+}
+
 // ==================== 1. USERS & ROLES TAB ====================
 export function AdminUsersTab({ users, onChangeRole, onExportCsv }) {
   const { t } = useApp();
@@ -232,32 +254,12 @@ export function AdminFeedbackTab({ questions, reviews, onAnswerQuestion, onDelet
 // ==================== 3. COUPONS & OFFERS CRUD TAB ====================
 export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete }) {
   const { t } = useApp();
-  const [form, setForm] = useState({
-    code: '',
-    title: '',
-    subtitle: '',
-    type: 'flat',
-    value: 500,
-    maxDiscount: 2000,
-    minOrder: 5000,
-    validUntil: '31 Dec 2026',
-    badge: 'SPECIAL',
-  });
+  const [form, setForm] = useState(getDefaultCouponForm);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await onCreate(form);
-    setForm({
-      code: '',
-      title: '',
-      subtitle: '',
-      type: 'flat',
-      value: 500,
-      maxDiscount: 2000,
-      minOrder: 5000,
-      validUntil: '31 Dec 2026',
-      badge: 'SPECIAL',
-    });
+    const created = await onCreate(form);
+    if (created) setForm(getDefaultCouponForm());
   };
 
   return (
@@ -293,36 +295,71 @@ export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete })
         <div className="grid grid-cols-2 gap-2.5">
           <select
             value={form.type}
-            onChange={(e) => setForm({ ...form, type: e.target.value })}
+            onChange={(e) => {
+              const type = e.target.value;
+              setForm((current) => ({
+                ...current,
+                type,
+                value: type === 'shipping' ? 0 : current.value || 500,
+              }));
+            }}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
           >
             <option value="flat">{t('Flat (৳)')}</option>
             <option value="percent">{t('Percent (%)')}</option>
             <option value="shipping">{t('Free Shipping')}</option>
           </select>
+          {form.type !== 'shipping' && (
+            <input
+              type="number"
+              min="0"
+              max={form.type === 'percent' ? 100 : undefined}
+              required
+              aria-label={form.type === 'percent' ? t('Discount percent') : t('Discount amount (৳)')}
+              placeholder={form.type === 'percent' ? t('Discount percent') : t('Discount amount (৳)')}
+              value={form.value}
+              onChange={(e) => setForm({ ...form, value: Number(e.target.value) })}
+              className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+            />
+          )}
           <input
             type="number"
-            required
-            placeholder={t('Value')}
-            value={form.value}
-            onChange={(e) => setForm({ ...form, value: Number(e.target.value) })}
-            className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
-          />
-          <input
-            type="number"
+            min="0"
             placeholder={t('Min Order (৳)')}
             value={form.minOrder}
             onChange={(e) => setForm({ ...form, minOrder: Number(e.target.value) })}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
           />
+          {form.type === 'percent' && (
+            <input
+              type="number"
+              min="0"
+              placeholder={t('Max Discount (৳)')}
+              value={form.maxDiscount}
+              onChange={(e) => setForm({ ...form, maxDiscount: Number(e.target.value) })}
+              className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+            />
+          )}
           <input
             type="number"
-            placeholder={t('Max Discount (৳)')}
-            value={form.maxDiscount}
-            onChange={(e) => setForm({ ...form, maxDiscount: Number(e.target.value) })}
+            min="0"
+            placeholder={t('Usage limit (0 = unlimited)')}
+            value={form.usageLimit}
+            onChange={(e) => setForm({ ...form, usageLimit: Number(e.target.value) })}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
           />
         </div>
+        <label className="block space-y-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+          <span>{t('Coupon valid until')}</span>
+          <input
+            type="date"
+            required
+            min={getLocalDateInputValue(new Date())}
+            value={form.validUntil}
+            onChange={(e) => setForm({ ...form, validUntil: e.target.value })}
+            className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+          />
+        </label>
         <button className="w-full py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
           <Plus className="w-4 h-4" /> {t('Publish Live Coupon')}
         </button>
@@ -330,6 +367,11 @@ export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete })
 
       {/* Active Coupons List */}
       <div className="lg:col-span-8 space-y-3">
+        {coupons.length === 0 && (
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500">
+            {t('No offers yet. Create your first coupon using the form.')}
+          </div>
+        )}
         {coupons.map((c) => (
           <div
             key={c._id}
@@ -343,7 +385,14 @@ export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete })
                 <span className="text-xs font-bold">{c.title}</span>
               </div>
               <div className="text-[11px] text-slate-500">
-                {c.type === 'percent' ? `${c.value}% off (max ${formatBDT(c.maxDiscount)})` : c.type === 'shipping' ? 'Free Delivery' : `Flat ${formatBDT(c.value)} off`} • Min Order: {formatBDT(c.minOrder)} • Used: <strong>{c.usageCount || 0}×</strong>
+                {c.type === 'percent'
+                  ? `${c.value}% off${c.maxDiscount > 0 ? ` (max ${formatBDT(c.maxDiscount)})` : ''}`
+                  : c.type === 'shipping'
+                    ? t('Free Delivery')
+                    : `Flat ${formatBDT(c.value)} off`}
+                {' • '}{t('Min Order')}: {formatBDT(c.minOrder)}
+                {' • '}{t('Used')}: <strong>{c.usageCount || 0}{c.usageLimit > 0 ? `/${c.usageLimit}` : ` (${t('unlimited')})`}</strong>
+                {' • '}{t('Coupon valid until')}: {c.validUntil || t('Not set')}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -358,6 +407,7 @@ export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete })
               </button>
               <button
                 onClick={() => onDelete(c._id)}
+                title={t('Delete coupon')}
                 className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />

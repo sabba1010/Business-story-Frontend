@@ -10,18 +10,81 @@ import {
   MapPin,
   Plus,
   ArrowUpRight,
+  Layers,
 } from 'lucide-react';
 import { formatBDT } from '../../utils/format';
 import { useApp } from '../../context/AppContext';
 
-export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab, onInspectOrder }) {
+function QuickActions({ onAddProduct, onNavigateTab }) {
+  const { t } = useApp();
+  const actions = [
+    {
+      title: 'Add a product',
+      description: 'Add the product name, photo, price, and stock.',
+      icon: Package,
+      onClick: onAddProduct,
+    },
+    {
+      title: 'Manage categories',
+      description: 'Create a category before adding products to it.',
+      icon: Layers,
+      onClick: () => onNavigateTab('categories'),
+    },
+    {
+      title: 'Check orders',
+      description: 'Review new orders and update their delivery status.',
+      icon: ShoppingBag,
+      onClick: () => onNavigateTab('orders'),
+    },
+  ];
+
+  return (
+    <section className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+      <div className="mb-4">
+        <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+          {t('Start with a common task')}
+        </h2>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          {t('Use these shortcuts to manage your store.')}
+        </p>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {actions.map((action) => (
+          <button
+            key={action.title}
+            onClick={action.onClick}
+            className="min-w-0 flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-left hover:border-[#EF4A23] hover:bg-orange-50/50 dark:hover:bg-slate-800 transition cursor-pointer"
+          >
+            <span className="w-10 h-10 shrink-0 rounded-xl bg-[#EF4A23]/10 text-[#EF4A23] flex items-center justify-center">
+              <action.icon className="w-5 h-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold text-slate-900 dark:text-white">
+                {t(action.title)}
+              </span>
+              <span className="block mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                {t(action.description)}
+              </span>
+            </span>
+            <ArrowUpRight className="w-4 h-4 shrink-0 text-slate-400" />
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab, onInspectOrder, onAddProduct }) {
   const { t } = useApp();
   if (!analytics) {
     return (
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="h-28 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
-        ))}
+      <div className="space-y-6">
+        <QuickActions onAddProduct={onAddProduct} onNavigateTab={onNavigateTab} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-28 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -32,7 +95,9 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
 
   return (
     <div className="space-y-6">
-      {/* Top 6 KPI Cards */}
+      <QuickActions onAddProduct={onAddProduct} onNavigateTab={onNavigateTab} />
+
+      {/* Store overview */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between">
