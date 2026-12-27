@@ -13,9 +13,11 @@ import {
   Shield,
 } from 'lucide-react';
 import { formatBDT } from '../../utils/format';
+import { useApp } from '../../context/AppContext';
 
 // ==================== 1. USERS & ROLES TAB ====================
 export function AdminUsersTab({ users, onChangeRole, onExportCsv }) {
+  const { t } = useApp();
   const [search, setSearch] = useState('');
   const filtered = users.filter((u) => {
     if (!search.trim()) return true;
@@ -33,14 +35,14 @@ export function AdminUsersTab({ users, onChangeRole, onExportCsv }) {
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search customer name, email, phone..."
+          placeholder={t('Search customer name, email, phone...')}
           className="flex-1 min-w-[220px] max-w-sm px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
         />
         <button
           onClick={() => onExportCsv(filtered)}
           className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-[#EF4A23] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
         >
-          <Download className="w-3.5 h-3.5" /> Export Customers CSV
+          <Download className="w-3.5 h-3.5" /> {t('Export Customers CSV')}
         </button>
       </div>
 
@@ -48,12 +50,12 @@ export function AdminUsersTab({ users, onChangeRole, onExportCsv }) {
         <table className="w-full min-w-[780px] text-left text-xs">
           <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase">
             <tr>
-              <th className="p-3.5">User</th>
-              <th className="p-3.5">Contact &amp; City</th>
-              <th className="p-3.5">Orders</th>
-              <th className="p-3.5">Total Spent</th>
-              <th className="p-3.5">Joined</th>
-              <th className="p-3.5">Role</th>
+              <th className="p-3.5">{t('User')}</th>
+              <th className="p-3.5">{t('Contact & City')}</th>
+              <th className="p-3.5">{t('Orders')}</th>
+              <th className="p-3.5">{t('Total Spent')}</th>
+              <th className="p-3.5">{t('Joined')}</th>
+              <th className="p-3.5">{t('Role')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -78,8 +80,8 @@ export function AdminUsersTab({ users, onChangeRole, onExportCsv }) {
                       onChange={(e) => onChangeRole(u._id, e.target.value)}
                       className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold"
                     >
-                      <option value="customer">Customer</option>
-                      <option value="admin">Admin</option>
+                      <option value="customer">{t('Customer')}</option>
+                      <option value="admin">{t('Admin')}</option>
                     </select>
                   </div>
                 </td>
@@ -94,6 +96,7 @@ export function AdminUsersTab({ users, onChangeRole, onExportCsv }) {
 
 // ==================== 2. Q&A & REVIEWS MODERATION TAB ====================
 export function AdminFeedbackTab({ questions, reviews, onAnswerQuestion, onDeleteQuestion, onDeleteReview }) {
+  const { t } = useApp();
   const [subTab, setSubTab] = useState('questions');
   const [drafts, setDrafts] = useState({});
 
@@ -105,14 +108,14 @@ export function AdminFeedbackTab({ questions, reviews, onAnswerQuestion, onDelet
           className={`px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${subTab === 'questions' ? 'bg-[#EF4A23] text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
             }`}
         >
-          Customer Questions ({questions.length})
+          {t('Customer Questions')} ({questions.length})
         </button>
         <button
           onClick={() => setSubTab('reviews')}
           className={`px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${subTab === 'reviews' ? 'bg-[#EF4A23] text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
             }`}
         >
-          Product Reviews ({reviews.length})
+          {t('Product Reviews')} ({reviews.length})
         </button>
       </div>
 
@@ -120,7 +123,7 @@ export function AdminFeedbackTab({ questions, reviews, onAnswerQuestion, onDelet
         <div className="space-y-3">
           {questions.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">
-              No customer questions yet.
+              {t('No customer questions yet.')}
             </div>
           ) : (
             questions.map((q) => {
@@ -143,16 +146,16 @@ export function AdminFeedbackTab({ questions, reviews, onAnswerQuestion, onDelet
                         </Link>
                         {unanswered ? (
                           <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 text-[10px] font-extrabold">
-                            Needs Reply
+                            {t('Needs Reply')}
                           </span>
                         ) : (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 text-[10px] font-extrabold">
-                            Answered
+                            {t('Answered')}
                           </span>
                         )}
                       </div>
-                      <div className="text-sm font-bold mt-1">Q: {q.question}</div>
-                      <div className="text-[11px] text-slate-400">Asked by {q.userName}</div>
+                      <div className="text-sm font-bold mt-1">{t('Q:')} {q.question}</div>
+                      <div className="text-[11px] text-slate-400">{t('Asked by')} {q.userName}</div>
                     </div>
                     <button
                       onClick={() => onDeleteQuestion(q.productId, q._id)}
@@ -167,14 +170,14 @@ export function AdminFeedbackTab({ questions, reviews, onAnswerQuestion, onDelet
                     <input
                       value={val}
                       onChange={(e) => setDrafts((d) => ({ ...d, [q._id]: e.target.value }))}
-                      placeholder="Write official Business Story BD Specialist answer..."
+                      placeholder={t('Write official Business Story BD Specialist answer...')}
                       className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
                     />
                     <button
                       onClick={() => onAnswerQuestion(q.productId, q._id, val)}
                       className="px-4 py-2 rounded-xl bg-[#081621] hover:bg-[#EF4A23] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
                     >
-                      <Send className="w-3.5 h-3.5" /> Save Answer
+                      <Send className="w-3.5 h-3.5" /> {t('Save Answer')}
                     </button>
                   </div>
                 </div>
@@ -188,7 +191,7 @@ export function AdminFeedbackTab({ questions, reviews, onAnswerQuestion, onDelet
         <div className="space-y-3">
           {reviews.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">
-              No product reviews yet.
+              {t('No product reviews yet.')}
             </div>
           ) : (
             reviews.map((r) => (
@@ -228,6 +231,7 @@ export function AdminFeedbackTab({ questions, reviews, onAnswerQuestion, onDelet
 
 // ==================== 3. COUPONS & OFFERS CRUD TAB ====================
 export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete }) {
+  const { t } = useApp();
   const [form, setForm] = useState({
     code: '',
     title: '',
@@ -264,24 +268,24 @@ export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete })
         className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3 h-fit"
       >
         <h3 className="font-extrabold text-sm flex items-center gap-1.5">
-          <Tag className="w-4 h-4 text-[#EF4A23]" /> Create New Offer / Coupon
+          <Tag className="w-4 h-4 text-[#EF4A23]" /> {t('Create New Offer / Coupon')}
         </h3>
         <input
           required
-          placeholder="Coupon Code (e.g. EID2026)"
+          placeholder={t('Coupon Code (e.g. EID2026)')}
           value={form.code}
           onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-extrabold uppercase"
         />
         <input
           required
-          placeholder="Campaign Title"
+          placeholder={t('Campaign Title')}
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
         />
         <input
-          placeholder="Short Subtitle"
+          placeholder={t('Short Subtitle')}
           value={form.subtitle}
           onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
@@ -292,35 +296,35 @@ export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete })
             onChange={(e) => setForm({ ...form, type: e.target.value })}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
           >
-            <option value="flat">Flat (৳)</option>
-            <option value="percent">Percent (%)</option>
-            <option value="shipping">Free Shipping</option>
+            <option value="flat">{t('Flat (৳)')}</option>
+            <option value="percent">{t('Percent (%)')}</option>
+            <option value="shipping">{t('Free Shipping')}</option>
           </select>
           <input
             type="number"
             required
-            placeholder="Value"
+            placeholder={t('Value')}
             value={form.value}
             onChange={(e) => setForm({ ...form, value: Number(e.target.value) })}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
           />
           <input
             type="number"
-            placeholder="Min Order (৳)"
+            placeholder={t('Min Order (৳)')}
             value={form.minOrder}
             onChange={(e) => setForm({ ...form, minOrder: Number(e.target.value) })}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
           />
           <input
             type="number"
-            placeholder="Max Discount (৳)"
+            placeholder={t('Max Discount (৳)')}
             value={form.maxDiscount}
             onChange={(e) => setForm({ ...form, maxDiscount: Number(e.target.value) })}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
           />
         </div>
         <button className="w-full py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
-          <Plus className="w-4 h-4" /> Publish Live Coupon
+          <Plus className="w-4 h-4" /> {t('Publish Live Coupon')}
         </button>
       </form>
 
@@ -350,7 +354,7 @@ export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete })
                   : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                   }`}
               >
-                {c.active ? 'Active' : 'Paused'}
+                {c.active ? t('Active') : t('Paused')}
               </button>
               <button
                 onClick={() => onDelete(c._id)}
@@ -368,6 +372,7 @@ export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete })
 
 // ==================== 4. NAVBAR ANNOUNCEMENTS ====================
 export function AdminAnnouncementsTab({ announcements, onCreate, onToggleActive, onDelete }) {
+  const { t } = useApp();
   const [form, setForm] = useState({
     text: '',
     link: '',
@@ -388,19 +393,19 @@ export function AdminAnnouncementsTab({ announcements, onCreate, onToggleActive,
         className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3 h-fit"
       >
         <h3 className="font-extrabold text-sm flex items-center gap-1.5">
-          <Tag className="w-4 h-4 text-[#EF4A23]" /> Add Navbar Announcement
+          <Tag className="w-4 h-4 text-[#EF4A23]" /> {t('Add Navbar Announcement')}
         </h3>
         <textarea
           required
           maxLength={220}
           rows={3}
-          placeholder="Example: Eid offer - free delivery on orders above ৳5,000"
+          placeholder={t('Example: Eid offer - free delivery on orders above ৳5,000')}
           value={form.text}
           onChange={(e) => setForm({ ...form, text: e.target.value })}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs resize-none"
         />
         <input
-          placeholder="Optional link (https://... or /offers)"
+          placeholder={t('Optional link (https://... or /offers)')}
           value={form.link}
           onChange={(e) => setForm({ ...form, link: e.target.value })}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
@@ -409,7 +414,7 @@ export function AdminAnnouncementsTab({ announcements, onCreate, onToggleActive,
           <input
             type="number"
             min="0"
-            placeholder="Priority"
+            placeholder={t('Priority')}
             value={form.priority}
             onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
@@ -423,18 +428,18 @@ export function AdminAnnouncementsTab({ announcements, onCreate, onToggleActive,
                 : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
             }`}
           >
-            {form.active ? 'Active' : 'Paused'}
+            {form.active ? t('Active') : t('Paused')}
           </button>
         </div>
         <button className="w-full py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
-          <Plus className="w-4 h-4" /> Publish to Navbar
+          <Plus className="w-4 h-4" /> {t('Publish to Navbar')}
         </button>
       </form>
 
       <div className="lg:col-span-8 space-y-3">
         {announcements.length === 0 ? (
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">
-            No navbar announcements yet.
+            {t('No navbar announcements yet.')}
           </div>
         ) : (
           announcements.map((item) => (
@@ -445,7 +450,7 @@ export function AdminAnnouncementsTab({ announcements, onCreate, onToggleActive,
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="text-xs font-bold break-words">{item.text}</div>
                 <div className="text-[11px] text-slate-500 truncate">
-                  {item.link || 'No link'} • Priority: {item.priority || 0}
+                  {item.link || t('No link')} • {t('Priority')}: {item.priority || 0}
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -457,7 +462,7 @@ export function AdminAnnouncementsTab({ announcements, onCreate, onToggleActive,
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                   }`}
                 >
-                  {item.active ? 'Active' : 'Paused'}
+                  {item.active ? t('Active') : t('Paused')}
                 </button>
                 <button
                   onClick={() => onDelete(item._id)}
@@ -477,6 +482,7 @@ export function AdminAnnouncementsTab({ announcements, onCreate, onToggleActive,
 
 // ==================== 5. PRODUCT CATEGORIES ====================
 export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onDelete }) {
+  const { t } = useApp();
   const [name, setName] = useState('');
   const [subCategoriesText, setSubCategoriesText] = useState('');
 
@@ -498,32 +504,32 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onDel
         className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3 h-fit"
       >
         <h3 className="font-extrabold text-sm flex items-center gap-1.5">
-          <Plus className="w-4 h-4 text-[#EF4A23]" /> Create Product Category
+          <Plus className="w-4 h-4 text-[#EF4A23]" /> {t('Create Product Category')}
         </h3>
         <input
           required
           maxLength={50}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Category name (e.g. Smart Home)"
+          placeholder={t('Category name (e.g. Smart Home)')}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
         />
         <textarea
           rows={5}
           value={subCategoriesText}
           onChange={(e) => setSubCategoriesText(e.target.value)}
-          placeholder={'Subcategories (optional, one per line)\nSmart Bulb\nSmart Plug'}
+          placeholder={t('Subcategories (optional, one per line)')}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs resize-y"
         />
         <button className="w-full py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
-          <Plus className="w-4 h-4" /> Create Category
+          <Plus className="w-4 h-4" /> {t('Create Category')}
         </button>
       </form>
 
       <div className="lg:col-span-8 space-y-3">
         {categories.length === 0 ? (
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">
-            No custom categories yet.
+            {t('No custom categories yet.')}
           </div>
         ) : (
           categories.map((category) => (
@@ -536,7 +542,7 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onDel
                 <div className="text-[11px] text-slate-500">
                   {category.subCategories?.length
                     ? category.subCategories.join(' · ')
-                    : 'No subcategories'}
+                    : t('No subcategories')}
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -548,7 +554,7 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onDel
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                   }`}
                 >
-                  {category.active ? 'Active' : 'Paused'}
+                  {category.active ? t('Active') : t('Paused')}
                 </button>
                 <button
                   onClick={() => onDelete(category)}
@@ -568,6 +574,7 @@ export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onDel
 
 // ==================== 4. BRANCHES MANAGER TAB ====================
 export function AdminBranchesTab({ branches, onCreate, onToggleActive, onDelete }) {
+  const { t } = useApp();
   const [form, setForm] = useState({
     name: '',
     city: 'Dhaka',
@@ -607,11 +614,11 @@ export function AdminBranchesTab({ branches, onCreate, onToggleActive, onDelete 
         className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3 h-fit"
       >
         <h3 className="font-extrabold text-sm flex items-center gap-1.5">
-          <MapPin className="w-4 h-4 text-[#EF4A23]" /> Add Store Branch
+          <MapPin className="w-4 h-4 text-[#EF4A23]" /> {t('Add Store Branch')}
         </h3>
         <input
           required
-          placeholder="Branch Name (e.g. Mirpur 10 Outlet)"
+          placeholder={t('Branch Name (e.g. Mirpur 10 Outlet)')}
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
@@ -619,13 +626,13 @@ export function AdminBranchesTab({ branches, onCreate, onToggleActive, onDelete 
         <div className="grid grid-cols-2 gap-2.5">
           <input
             required
-            placeholder="City"
+            placeholder={t('City')}
             value={form.city}
             onChange={(e) => setForm({ ...form, city: e.target.value })}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
           />
           <input
-            placeholder="Badge"
+            placeholder={t('Badge')}
             value={form.badge}
             onChange={(e) => setForm({ ...form, badge: e.target.value })}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
@@ -634,32 +641,32 @@ export function AdminBranchesTab({ branches, onCreate, onToggleActive, onDelete 
         <textarea
           required
           rows={2}
-          placeholder="Full Street Address"
+          placeholder={t('Full Street Address')}
           value={form.address}
           onChange={(e) => setForm({ ...form, address: e.target.value })}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
         />
         <input
           required
-          placeholder="Phone Number"
+          placeholder={t('Phone Number')}
           value={form.phone}
           onChange={(e) => setForm({ ...form, phone: e.target.value })}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
         />
         <input
-          placeholder="Hours"
+          placeholder={t('Hours')}
           value={form.hours}
           onChange={(e) => setForm({ ...form, hours: e.target.value })}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
         />
         <input
-          placeholder="Services (comma separated)"
+          placeholder={t('Services (comma separated)')}
           value={form.servicesText}
           onChange={(e) => setForm({ ...form, servicesText: e.target.value })}
           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
         />
         <button className="w-full py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
-          <Plus className="w-4 h-4" /> Add Branch
+          <Plus className="w-4 h-4" /> {t('Add Branch')}
         </button>
       </form>
 
@@ -692,7 +699,7 @@ export function AdminBranchesTab({ branches, onCreate, onToggleActive, onDelete 
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${b.active ? 'bg-emerald-500/15 text-emerald-600' : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
                   }`}
               >
-                {b.active ? 'Open' : 'Hidden'}
+                {b.active ? t('Open') : t('Hidden')}
               </button>
               <button
                 onClick={() => onDelete(b._id)}
@@ -710,12 +717,13 @@ export function AdminBranchesTab({ branches, onCreate, onToggleActive, onDelete 
 
 // ==================== 5. SAVED PC BUILDS TAB ====================
 export function AdminPcBuildsTab({ builds, onDelete }) {
+  const { t } = useApp();
   if (builds.length === 0) {
     return (
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800 space-y-2">
-        <p className="text-sm font-bold">No saved customer PC builds yet.</p>
+        <p className="text-sm font-bold">{t('No saved customer PC builds yet.')}</p>
         <p className="text-xs text-slate-500">
-          When customers click &ldquo;Save &amp; Share&rdquo; in the PC Builder, every configuration appears here.
+          {t('When customers click “Save & Share” in the PC Builder, every configuration appears here.')}
         </p>
       </div>
     );

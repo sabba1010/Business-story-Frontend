@@ -6,7 +6,7 @@ import api from '../api/client';
 import { formatBDT } from '../utils/format';
 
 export default function AccountPage() {
-  const { user, setUser, login, register, logout, toggleWishlist, showToast } = useApp();
+  const { user, setUser, login, register, logout, toggleWishlist, showToast, t } = useApp();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState('login');
@@ -39,9 +39,9 @@ export default function AccountPage() {
       const updated = { ...user, ...res.data.user };
       setUser(updated);
       localStorage.setItem('tp_user', JSON.stringify(updated));
-      showToast('Profile updated successfully!');
+      showToast(t('Profile updated successfully!'));
     } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to update profile', 'error');
+      showToast(err.response?.data?.message || t('Failed to update profile'), 'error');
     } finally {
       setSavingProfile(false);
     }
@@ -77,7 +77,7 @@ export default function AccountPage() {
                   mode === m ? 'bg-[#EF4A23] text-white shadow-sm' : 'text-slate-500'
                 }`}
               >
-                {m === 'login' ? 'Sign In' : 'Create Account'}
+                {m === 'login' ? t('Sign In') : t('Create Account')}
               </button>
             ))}
           </div>
@@ -87,13 +87,13 @@ export default function AccountPage() {
               <>
                 <input
                   required
-                  placeholder="Full Name"
+                  placeholder={t('Full Name')}
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:border-[#EF4A23]"
                 />
                 <input
-                  placeholder="Mobile Number (017XX-XXXXXX)"
+                  placeholder={t('Mobile Number (017XX-XXXXXX)')}
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:border-[#EF4A23]"
@@ -103,7 +103,7 @@ export default function AccountPage() {
             <input
               type="email"
               required
-              placeholder="Email Address"
+              placeholder={t('Email Address')}
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:border-[#EF4A23]"
@@ -112,7 +112,7 @@ export default function AccountPage() {
               type="password"
               required
               minLength={6}
-              placeholder="Password (min 6 chars)"
+              placeholder={t('Password (min 6 chars)')}
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:border-[#EF4A23]"
@@ -121,7 +121,7 @@ export default function AccountPage() {
               disabled={submitting}
               className="w-full py-3 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white font-extrabold text-sm shadow-lg shadow-orange-500/25 transition cursor-pointer"
             >
-              {submitting ? 'Please wait...' : mode === 'login' ? 'Sign In to Business Story BD' : 'Create Account'}
+              {submitting ? t('Please wait...') : mode === 'login' ? t('Sign In to Business Story BD') : t('Create Account')}
             </button>
           </form>
 
@@ -148,14 +148,14 @@ export default function AccountPage() {
               to="/admin"
               className="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1.5"
             >
-              <ShieldCheck className="w-4 h-4" /> Open Admin Dashboard
+              <ShieldCheck className="w-4 h-4" /> {t('Open Admin Dashboard')}
             </Link>
           )}
           <button
             onClick={logout}
             className="px-4 py-2 rounded-xl bg-white/10 hover:bg-rose-500/25 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
           >
-            <LogOut className="w-4 h-4" /> Sign Out
+            <LogOut className="w-4 h-4" /> {t('Sign Out')}
           </button>
         </div>
       </div>
@@ -163,10 +163,10 @@ export default function AccountPage() {
       {/* Tabs */}
       <div className="flex flex-wrap gap-2">
         {[
-          { id: 'orders', label: `My Orders (${orders.length})`, icon: Package },
-          { id: 'builds', label: `Saved PC Builds (${builds.length})`, icon: Cpu },
-          { id: 'wishlist', label: `Wishlist (${user.wishlist?.length || 0})`, icon: Heart },
-          { id: 'profile', label: 'Edit Profile', icon: User },
+          { id: 'orders', label: `${t('My Orders')} (${orders.length})`, icon: Package },
+          { id: 'builds', label: `${t('Saved PC Builds')} (${builds.length})`, icon: Cpu },
+          { id: 'wishlist', label: `${t('Wishlist')} (${user.wishlist?.length || 0})`, icon: Heart },
+          { id: 'profile', label: t('Edit Profile'), icon: User },
         ].map((t) => (
           <button
             key={t.id}
@@ -186,7 +186,7 @@ export default function AccountPage() {
         <div className="space-y-3">
           {orders.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800 text-sm text-slate-500">
-              No orders placed yet.
+              {t('No orders placed yet.')}
             </div>
           ) : (
             orders.map((ord) => (
@@ -210,7 +210,7 @@ export default function AccountPage() {
                       to={`/track-order?id=${ord.orderNumber}`}
                       className="px-3.5 py-1.5 rounded-xl bg-[#0B1220] text-white text-xs font-bold"
                     >
-                      Track
+                      {t('Track')}
                     </Link>
                   </div>
                 </div>
@@ -230,7 +230,7 @@ export default function AccountPage() {
                             to={`/product/${item.slug}?tab=reviews`}
                             className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500 hover:text-white text-amber-700 dark:text-amber-300 text-[11px] font-bold transition shrink-0"
                           >
-                            <Star className="w-3 h-3" /> Write Review
+                            <Star className="w-3 h-3" /> {t('Write Review')}
                           </Link>
                         )}
                       </div>
@@ -247,9 +247,9 @@ export default function AccountPage() {
         <div className="space-y-3">
           {builds.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800 space-y-3">
-              <p className="text-sm text-slate-500">No saved PC builds yet.</p>
+              <p className="text-sm text-slate-500">{t('No saved PC builds yet.')}</p>
               <Link to="/pc-builder" className="inline-block px-5 py-2 rounded-xl bg-[#EF4A23] text-white text-xs font-bold">
-                Open PC Builder
+                {t('Open PC Builder')}
               </Link>
             </div>
           ) : (
@@ -283,7 +283,7 @@ export default function AccountPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {(!user.wishlist || user.wishlist.length === 0) ? (
             <div className="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800 text-sm text-slate-500">
-              Your wishlist is empty. Click the heart icon on any product to save it!
+              {t('Your wishlist is empty. Click the heart icon on any product to save it!')}
             </div>
           ) : (
             user.wishlist.map((prod) => {
@@ -315,7 +315,7 @@ export default function AccountPage() {
                       }));
                     }}
                     className="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer shrink-0"
-                    title="Remove from Wishlist"
+                    title={t('Remove from Wishlist')}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -331,10 +331,10 @@ export default function AccountPage() {
           onSubmit={handleSaveProfile}
           className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 max-w-xl space-y-4"
         >
-          <h2 className="font-extrabold text-base">Update Account &amp; Delivery Profile</h2>
+          <h2 className="font-extrabold text-base">{t('Update Account & Delivery Profile')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-bold mb-1">Full Name</label>
+              <label className="block text-xs font-bold mb-1">{t('Full Name')}</label>
               <input
                 required
                 value={profileForm.name}
@@ -343,7 +343,7 @@ export default function AccountPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold mb-1">Mobile Number</label>
+              <label className="block text-xs font-bold mb-1">{t('Mobile Number')}</label>
               <input
                 value={profileForm.phone}
                 onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
@@ -353,7 +353,7 @@ export default function AccountPage() {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-bold mb-1">City / District</label>
+            <label className="block text-xs font-bold mb-1">{t('City / District')}</label>
             <input
               value={profileForm.city}
               onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })}
@@ -361,7 +361,7 @@ export default function AccountPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-bold mb-1">Default Shipping Address</label>
+            <label className="block text-xs font-bold mb-1">{t('Default Shipping Address')}</label>
             <textarea
               rows={2}
               value={profileForm.address}
@@ -375,7 +375,7 @@ export default function AccountPage() {
             className="px-6 py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white font-bold text-sm flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
-            {savingProfile ? 'Saving...' : 'Save Profile'}
+            {savingProfile ? t('Saving...') : t('Save Profile')}
           </button>
         </form>
       )}

@@ -5,7 +5,7 @@ import { formatBDT } from '../utils/format';
 import ProductImage from '../components/ProductImage';
 
 export default function CartPage() {
-  const { cart, cartSubtotal, updateCartQty, removeFromCart, clearCart } = useApp();
+  const { cart, cartSubtotal, updateCartQty, removeFromCart, clearCart, t } = useApp();
 
   if (cart.length === 0) {
     return (
@@ -13,14 +13,14 @@ export default function CartPage() {
         <div className="w-20 h-20 rounded-3xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto">
           <ShoppingBag className="w-10 h-10 text-slate-400" />
         </div>
-        <h1 className="text-2xl font-extrabold">Your Shopping Cart is Empty</h1>
-        <p className="text-sm text-slate-500">Add laptops, GPUs, monitors, or a custom PC build to get started.</p>
+        <h1 className="text-2xl font-extrabold">{t('Your Shopping Cart is Empty')}</h1>
+        <p className="text-sm text-slate-500">{t('Add laptops, GPUs, monitors, or a custom PC build to get started.')}</p>
         <div className="flex justify-center gap-3">
           <Link to="/products" className="px-6 py-3 rounded-xl bg-[#EF4A23] text-white font-bold text-sm">
-            Explore Store
+            {t('Explore Store')}
           </Link>
           <Link to="/pc-builder" className="px-6 py-3 rounded-xl bg-[#081621] text-white font-bold text-sm">
-            Launch PC Builder
+            {t('Launch PC Builder')}
           </Link>
         </div>
       </div>
@@ -30,12 +30,12 @@ export default function CartPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold">Shopping Cart ({cart.reduce((s, i) => s + i.quantity, 0)} Items)</h1>
+        <h1 className="text-2xl font-extrabold">{t('Shopping Cart')} ({cart.reduce((s, i) => s + i.quantity, 0)} {t('Items')})</h1>
         <button
           onClick={clearCart}
           className="text-xs font-bold text-rose-500 hover:underline cursor-pointer"
         >
-          Clear Cart
+          {t('Clear Cart')}
         </button>
       </div>
 
@@ -50,7 +50,7 @@ export default function CartPage() {
                 <Link to={`/product/${item.slug}`} className="font-bold text-sm hover:text-[#EF4A23]">
                   {item.name}
                 </Link>
-                <div className="text-xs text-slate-500 mt-1">Unit Price: {formatBDT(item.price)}</div>
+                <div className="text-xs text-slate-500 mt-1">{t('Unit Price')}: {formatBDT(item.price)}</div>
               </div>
               <div className="flex items-center justify-between sm:justify-end gap-4">
                 <div className="inline-flex items-center rounded-xl border border-slate-300 dark:border-slate-700">
@@ -78,26 +78,26 @@ export default function CartPage() {
         </div>
 
         <div className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 h-fit space-y-4">
-          <h2 className="font-extrabold text-base">Order Summary</h2>
+          <h2 className="font-extrabold text-base">{t('Order Summary')}</h2>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-slate-500">Subtotal</span>
+              <span className="text-slate-500">{t('Subtotal')}</span>
               <span className="font-bold">{formatBDT(cartSubtotal)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Estimated Delivery</span>
+              <span className="text-slate-500">{t('Estimated Delivery')}</span>
               <span className="font-semibold">From ৳0 – ৳120</span>
             </div>
           </div>
           <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
-            <span className="font-extrabold">Total</span>
+            <span className="font-extrabold">{t('Total')}</span>
             <span className="text-xl font-extrabold text-[#EF4A23]">{formatBDT(cartSubtotal)}</span>
           </div>
           <Link
             to="/checkout"
             className="w-full py-3 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 transition"
           >
-            Proceed to Checkout <ArrowRight className="w-4 h-4" />
+            {t('Proceed to Checkout')} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>

@@ -19,7 +19,7 @@ import { formatBDT, getStatusBadgeClass } from '../utils/format';
 
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { addToCart, categories = ALL_CATEGORIES } = useApp();
+  const { addToCart, categories = ALL_CATEGORIES, t } = useApp();
 
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, pages: 1 });
@@ -100,19 +100,19 @@ export default function ProductsPage() {
     <div className="space-y-5">
       {/* Price Range */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
-        <h3 className="font-bold text-sm mb-3 text-slate-900 dark:text-white">Price Range (BDT ৳)</h3>
+        <h3 className="font-bold text-sm mb-3 text-slate-900 dark:text-white">{t('Price Range (BDT ৳)')}</h3>
         <form onSubmit={applyPriceFilter} className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <input
               type="number"
-              placeholder="Min ৳"
+              placeholder={t('Min ৳')}
               value={priceInputs.min}
               onChange={(e) => setPriceInputs((p) => ({ ...p, min: e.target.value }))}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
             />
             <input
               type="number"
-              placeholder="Max ৳"
+              placeholder={t('Max ৳')}
               value={priceInputs.max}
               onChange={(e) => setPriceInputs((p) => ({ ...p, max: e.target.value }))}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
@@ -122,7 +122,7 @@ export default function ProductsPage() {
             type="submit"
             className="w-full py-2 rounded-xl bg-[#081621] hover:bg-[#EF4A23] dark:bg-[#EF4A23] text-white text-xs font-bold transition cursor-pointer"
           >
-            Apply Price
+            {t('Apply Price')}
           </button>
         </form>
         <div className="flex flex-wrap gap-1.5 mt-3">
@@ -153,7 +153,7 @@ export default function ProductsPage() {
 
       {/* Availability */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
-        <h3 className="font-bold text-sm mb-3 text-slate-900 dark:text-white">Availability</h3>
+        <h3 className="font-bold text-sm mb-3 text-slate-900 dark:text-white">{t('Availability')}</h3>
         <div className="space-y-2">
           {['In Stock', 'Pre-Order', 'Up Coming'].map((st) => (
             <label key={st} className="flex items-center gap-2.5 text-xs font-medium cursor-pointer">
@@ -163,7 +163,7 @@ export default function ProductsPage() {
                 onChange={() => toggleMultiParam('status', st)}
                 className="rounded accent-[#EF4A23] w-4 h-4"
               />
-              <span>{st}</span>
+              <span>{t(st)}</span>
             </label>
           ))}
         </div>
@@ -171,7 +171,7 @@ export default function ProductsPage() {
 
       {/* Brands */}
       <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
-        <h3 className="font-bold text-sm mb-3 text-slate-900 dark:text-white">Brand</h3>
+        <h3 className="font-bold text-sm mb-3 text-slate-900 dark:text-white">{t('Brand')}</h3>
         <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
           {availableBrands.map((b) => (
             <label key={b.name} className="flex items-center justify-between text-xs font-medium cursor-pointer">
@@ -194,7 +194,7 @@ export default function ProductsPage() {
         onClick={clearAllFilters}
         className="w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 hover:border-[#EF4A23] hover:text-[#EF4A23] transition cursor-pointer"
       >
-        <RotateCcw className="w-3.5 h-3.5" /> Reset All Filters
+        <RotateCcw className="w-3.5 h-3.5" /> {t('Reset All Filters')}
       </button>
     </div>
   );
@@ -258,9 +258,9 @@ export default function ProductsPage() {
       />
       {/* Breadcrumb */}
       <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-4 flex-wrap">
-        <Link to="/" className="hover:text-[#EF4A23]">Home</Link>
+        <Link to="/" className="hover:text-[#EF4A23]">{t('Home')}</Link>
         <ChevronRight className="w-3.5 h-3.5" />
-        <Link to="/products" className="hover:text-[#EF4A23]">All Products</Link>
+        <Link to="/products" className="hover:text-[#EF4A23]">{t('All Products')}</Link>
         {category && (
           <>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -300,7 +300,7 @@ export default function ProductsPage() {
                     : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
-                All ({categories.length})
+                {t('All')} ({categories.length})
               </button>
               {categories.map((cat) => {
                 const active = category.toLowerCase() === cat.name.toLowerCase();
@@ -321,7 +321,7 @@ export default function ProductsPage() {
                     }`}
                   >
                     <cat.icon className="w-3.5 h-3.5" />
-                    {cat.short}
+                    {t(cat.short)}
                   </button>
                 );
               })}
@@ -337,7 +337,7 @@ export default function ProductsPage() {
                       : 'bg-slate-50 dark:bg-white/[0.04] text-slate-500 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  All {category}
+                  {t('All')} {t(category)}
                 </button>
                 {activeCatObj.subs.map((sub) => (
                   <button
@@ -361,11 +361,11 @@ export default function ProductsPage() {
             <div>
               <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">
                 {search
-                  ? `Search: "${search}"`
-                  : subCategory || category || 'All Tech Products'}
+                  ? `${t('Search')}: "${search}"`
+                  : t(subCategory || category || 'All Tech Products')}
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Showing {products.length} of {pagination.total} official products
+                {t('Showing')} {products.length} {t('of')} {pagination.total} {t('official products')}
               </p>
             </div>
 
@@ -374,7 +374,7 @@ export default function ProductsPage() {
                 onClick={() => setMobileFilterOpen(true)}
                 className="lg:hidden px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
-                <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
+                <SlidersHorizontal className="w-3.5 h-3.5" /> {t('Filters')}
               </button>
 
               <select
@@ -382,25 +382,25 @@ export default function ProductsPage() {
                 onChange={(e) => updateParam('sort', e.target.value)}
                 className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold outline-none focus:border-[#EF4A23]"
               >
-                <option value="featured">Sort: Featured</option>
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
-                <option value="rating">Top Rated</option>
-                <option value="newest">Newest Arrivals</option>
+                <option value="featured">{t('Sort: Featured')}</option>
+                <option value="price_asc">{t('Price: Low to High')}</option>
+                <option value="price_desc">{t('Price: High to Low')}</option>
+                <option value="rating">{t('Top Rated')}</option>
+                <option value="newest">{t('Newest Arrivals')}</option>
               </select>
 
               <div className="hidden sm:flex rounded-xl border border-slate-300 dark:border-slate-700 overflow-hidden">
                 <button
                   onClick={() => setViewMode('grid')}
                   className={`p-2 cursor-pointer ${viewMode === 'grid' ? 'bg-[#EF4A23] text-white' : 'bg-transparent'}`}
-                  aria-label="Grid View"
+                  aria-label={t('Grid View')}
                 >
                   <LayoutGrid className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
                   className={`p-2 cursor-pointer ${viewMode === 'list' ? 'bg-[#EF4A23] text-white' : 'bg-transparent'}`}
-                  aria-label="List View"
+                  aria-label={t('List View')}
                 >
                   <List className="w-4 h-4" />
                 </button>
@@ -417,13 +417,13 @@ export default function ProductsPage() {
             </div>
           ) : products.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800">
-              <h3 className="font-bold text-lg mb-1">No matching products found</h3>
-              <p className="text-sm text-slate-500 mb-5">Try adjusting your price range, brand, or search query.</p>
+              <h3 className="font-bold text-lg mb-1">{t('No matching products found')}</h3>
+              <p className="text-sm text-slate-500 mb-5">{t('Try adjusting your price range, brand, or search query.')}</p>
               <button
                 onClick={clearAllFilters}
                 className="px-5 py-2.5 rounded-xl bg-[#EF4A23] text-white text-sm font-bold cursor-pointer"
               >
-                Clear All Filters
+                {t('Clear All Filters')}
               </button>
             </div>
           ) : viewMode === 'grid' ? (

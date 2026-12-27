@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { X, Plus, Trash2, Save, Sparkles, Globe, CheckCircle2, AlertCircle } from 'lucide-react';
 import ProductImage from '../ProductImage';
 import { ALL_CATEGORIES } from '../../utils/categories';
+import { useApp } from '../../context/AppContext';
 
 const PC_SLOTS = ['', 'cpu', 'cooler', 'motherboard', 'ram', 'storage', 'gpu', 'psu', 'casing', 'monitor', 'keyboard', 'mouse', 'ups'];
 const STATUSES = ['In Stock', 'Pre-Order', 'Out of Stock', 'Up Coming'];
@@ -106,6 +107,7 @@ function buildInitialState(product) {
 }
 
 export default function AdminProductModal({ open, product, onClose, onSave, categories = ALL_CATEGORIES }) {
+  const { t } = useApp();
   const [form, setForm] = useState(() => buildInitialState(product));
   const [modalTab, setModalTab] = useState('basic');
   const [saving, setSaving] = useState(false);
@@ -347,37 +349,37 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
           {modalTab === 'basic' && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold mb-1">Product Full Title *</label>
+                <label className="block text-xs font-bold mb-1">{t('Product Full Title *')}</label>
                 <input
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="e.g. ASUS ROG Strix RTX 4070 Ti SUPER 16GB OC"
+                  placeholder={t('Product title example')}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:border-[#EF4A23]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">SKU / Product Code</label>
+                  <label className="block text-xs font-bold mb-1">{t('SKU / Product Code')}</label>
                   <input
                     value={form.sku}
                     onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                    placeholder="Auto-generated if blank"
+                    placeholder={t('Auto-generated if blank')}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">SEO URL Slug</label>
+                  <label className="block text-xs font-bold mb-1">{t('SEO URL Slug')}</label>
                   <input
                     value={form.slug}
                     onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                    placeholder="auto-generated-from-name"
+                    placeholder={t('auto-generated-from-name')}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">Brand *</label>
+                  <label className="block text-xs font-bold mb-1">{t('Brand')} *</label>
                   <input
                     required
                     value={form.brand}
@@ -389,7 +391,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">Category *</label>
+                  <label className="block text-xs font-bold mb-1">{t('Category')} *</label>
                   <select
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
@@ -401,12 +403,12 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">Sub-Category</label>
+                  <label className="block text-xs font-bold mb-1">{t('Sub-Category')}</label>
                   <input
                     list="bsbd-subcat-list"
                     value={form.subCategory}
                     onChange={(e) => setForm({ ...form, subCategory: e.target.value })}
-                    placeholder="Pick or type sub-category..."
+                    placeholder={t('Pick or type sub-category...')}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   />
                   <datalist id="bsbd-subcat-list">
@@ -416,7 +418,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   </datalist>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">PC Builder Slot</label>
+                  <label className="block text-xs font-bold mb-1">{t('PC Builder Slot')}</label>
                   <select
                     value={form.pcBuilderSlot}
                     onChange={(e) => setForm({ ...form, pcBuilderSlot: e.target.value })}
@@ -431,7 +433,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">Cash Price (৳) *</label>
+                  <label className="block text-xs font-bold mb-1">{t('Cash Price (৳)')} *</label>
                   <input
                     type="number"
                     required
@@ -442,7 +444,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">Regular / EMI Price (৳)</label>
+                  <label className="block text-xs font-bold mb-1">{t('Regular / EMI Price (৳)')}</label>
                   <input
                     type="number"
                     min={0}
@@ -452,7 +454,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">Stock Quantity *</label>
+                  <label className="block text-xs font-bold mb-1">{t('Stock Quantity')} *</label>
                   <input
                     type="number"
                     required
@@ -463,7 +465,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">Stock Status</label>
+                  <label className="block text-xs font-bold mb-1">{t('Stock Status')}</label>
                   <select
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
@@ -478,7 +480,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">Official Warranty Text</label>
+                  <label className="block text-xs font-bold mb-1">{t('Official Warranty')} {t('Text')}</label>
                   <input
                     value={form.warranty}
                     onChange={(e) => setForm({ ...form, warranty: e.target.value })}
@@ -486,7 +488,7 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">Card Badge (Optional)</label>
+                  <label className="block text-xs font-bold mb-1">{t('Card Badge (Optional)')}</label>
                   <input
                     value={form.badge}
                     onChange={(e) => setForm({ ...form, badge: e.target.value })}

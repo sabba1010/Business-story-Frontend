@@ -5,7 +5,7 @@ import { formatBDT } from '../utils/format';
 import ProductImage from './ProductImage';
 
 export default function ProductCard({ product, compact = false }) {
-  const { addToCart, addToCompare, compareList, toggleWishlist, wishlistIds } = useApp();
+  const { addToCart, addToCompare, compareList, toggleWishlist, wishlistIds, t } = useApp();
 
   const isCompared = compareList.some((p) => p.slug === product.slug);
   const isWishlisted = wishlistIds.includes(product._id);
@@ -35,7 +35,7 @@ export default function ProductCard({ product, compact = false }) {
       <div className="absolute top-3.5 right-3.5 z-10 flex flex-col gap-1.5 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200">
         <button
           onClick={() => toggleWishlist(product)}
-          title="Save to Wishlist"
+          title={t('Save to Wishlist')}
           className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md border transition cursor-pointer ${
             isWishlisted
               ? 'bg-rose-500 text-white border-rose-500'
@@ -46,7 +46,7 @@ export default function ProductCard({ product, compact = false }) {
         </button>
         <button
           onClick={() => addToCompare(product)}
-          title={isCompared ? 'Remove from Compare' : 'Add to Compare'}
+          title={t(isCompared ? 'Remove from Compare' : 'Add to Compare')}
           className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md border transition cursor-pointer ${
             isCompared
               ? 'bg-[#0B1220] text-white border-[#0B1220] dark:bg-white dark:text-[#0B1220]'
@@ -132,7 +132,7 @@ export default function ProductCard({ product, compact = false }) {
             className="h-9 px-4 rounded-full bg-[#0B1220] hover:bg-[#E8502A] dark:bg-white dark:text-[#0B1220] dark:hover:bg-[#E8502A] dark:hover:text-white disabled:opacity-35 text-white text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            Add
+            {t('Add')}
           </button>
         </div>
       </div>

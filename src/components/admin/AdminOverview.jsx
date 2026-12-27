@@ -12,8 +12,10 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { formatBDT } from '../../utils/format';
+import { useApp } from '../../context/AppContext';
 
 export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab, onInspectOrder }) {
+  const { t } = useApp();
   if (!analytics) {
     return (
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -34,7 +36,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase">Total Revenue</span>
+            <span className="text-xs font-bold text-slate-500 uppercase">{t('Total Revenue')}</span>
             <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
               <TrendingUp className="w-5 h-5" />
             </div>
@@ -53,7 +55,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
 
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase">Orders &amp; Avg Value</span>
+            <span className="text-xs font-bold text-slate-500 uppercase">{t('Orders & Avg Value')}</span>
             <div className="w-9 h-9 rounded-xl bg-orange-500/10 text-[#EF4A23] flex items-center justify-center">
               <ShoppingBag className="w-5 h-5" />
             </div>
@@ -62,7 +64,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
             {summary.totalOrders} Orders
           </div>
           <div className="mt-2 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Avg Order: <strong>{formatBDT(summary.avgOrderValue)}</strong></span>
+            <span>{t('Avg Order')}: <strong>{formatBDT(summary.avgOrderValue)}</strong></span>
             <button onClick={() => onNavigateTab('orders')} className="text-[#EF4A23] font-bold hover:underline cursor-pointer">
               Manage →
             </button>
@@ -71,7 +73,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
 
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase">Catalog &amp; Inventory</span>
+            <span className="text-xs font-bold text-slate-500 uppercase">{t('Catalog & Inventory')}</span>
             <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
               <Package className="w-5 h-5" />
             </div>
@@ -91,7 +93,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
 
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase">Customers &amp; Builds</span>
+            <span className="text-xs font-bold text-slate-500 uppercase">{t('Customers & Builds')}</span>
             <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center">
               <Users className="w-5 h-5" />
             </div>
@@ -111,7 +113,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
 
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase">Customer Q&amp;A / Reviews</span>
+            <span className="text-xs font-bold text-slate-500 uppercase">{t('Customer Q&A / Reviews')}</span>
             <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
               <MessageSquareWarning className="w-5 h-5" />
             </div>
@@ -129,7 +131,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
 
         <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase">Offers &amp; Branches</span>
+            <span className="text-xs font-bold text-slate-500 uppercase">{t('Offers & Branches')}</span>
             <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center">
               <Tag className="w-5 h-5" />
             </div>
@@ -152,7 +154,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
       {/* Charts Row: Category Inventory Value + Order Status & Payments */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
-          <h3 className="font-extrabold text-sm mb-4">Inventory Value by Category (BDT ৳)</h3>
+          <h3 className="font-extrabold text-sm mb-4">{t('Inventory Value by Category (BDT ৳)')}</h3>
           <div className="space-y-3">
             {categoryBreakdown.map((cat) => {
               const pct = Math.max(4, Math.round((cat.stockValue / maxCatValue) * 100));
@@ -182,7 +184,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
         <div className="lg:col-span-5 space-y-5">
           {/* Order Status Breakdown */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
-            <h3 className="font-extrabold text-sm mb-3">Orders by Status</h3>
+            <h3 className="font-extrabold text-sm mb-3">{t('Orders by Status')}</h3>
             <div className="space-y-2.5">
               {['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map((st) => {
                 const count = statusBreakdown[st] || 0;
@@ -213,7 +215,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
 
           {/* Payment Method Split */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
-            <h3 className="font-extrabold text-sm mb-3">Payment Methods Breakdown</h3>
+            <h3 className="font-extrabold text-sm mb-3">{t('Payment Methods Breakdown')}</h3>
             <div className="grid grid-cols-2 gap-2.5">
               {['COD', 'bKash', 'Nagad', 'Card'].map((m) => {
                 const info = paymentBreakdown[m] || { count: 0, amount: 0 };
@@ -252,7 +254,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
             </button>
           </div>
           {lowStockList.length === 0 ? (
-            <p className="text-xs text-slate-500 py-6 text-center">All products have healthy stock levels!</p>
+            <p className="text-xs text-slate-500 py-6 text-center">{t('All products have healthy stock levels!')}</p>
           ) : (
             <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto">
               {lowStockList.map((item) => (
@@ -289,7 +291,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
         {/* Recent Orders */}
         <div className="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-extrabold text-sm">Recent Orders</h3>
+            <h3 className="font-extrabold text-sm">{t('Recent Orders')}</h3>
             <button
               onClick={() => onNavigateTab('orders')}
               className="text-xs font-bold text-[#EF4A23] hover:underline cursor-pointer"
@@ -298,7 +300,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
             </button>
           </div>
           {recentOrders.length === 0 ? (
-            <p className="text-xs text-slate-500 py-6 text-center">No orders yet.</p>
+            <p className="text-xs text-slate-500 py-6 text-center">{t('No orders yet.')}</p>
           ) : (
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {recentOrders.map((ord) => (
@@ -317,7 +319,7 @@ export default function AdminOverview({ analytics, onQuickRestock, onNavigateTab
                     <button
                       onClick={() => onInspectOrder(ord)}
                       className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-[#EF4A23] hover:text-white transition cursor-pointer"
-                      title="Inspect Order"
+                      title={t('Inspect Order')}
                     >
                       <ArrowUpRight className="w-4 h-4" />
                     </button>

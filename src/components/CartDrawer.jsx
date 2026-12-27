@@ -5,7 +5,7 @@ import { formatBDT } from '../utils/format';
 import ProductImage from './ProductImage';
 
 export default function CartDrawer() {
-  const { cart, cartOpen, setCartOpen, cartSubtotal, updateCartQty, removeFromCart } = useApp();
+  const { cart, cartOpen, setCartOpen, cartSubtotal, updateCartQty, removeFromCart, t } = useApp();
 
   if (!cartOpen) return null;
 
@@ -24,7 +24,7 @@ export default function CartDrawer() {
         <div className="px-5 py-4 bg-[#081621] text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="w-5 h-5 text-[#EF4A23]" />
-            <h2 className="font-bold text-base">Your Shopping Cart</h2>
+            <h2 className="font-bold text-base">{t('Your Shopping Cart')}</h2>
             <span className="text-xs px-2 py-0.5 rounded-full bg-[#EF4A23] text-white font-semibold">
               {cart.reduce((s, i) => s + i.quantity, 0)}
             </span>
@@ -32,7 +32,7 @@ export default function CartDrawer() {
           <button
             onClick={() => setCartOpen(false)}
             className="p-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer"
-            aria-label="Close cart"
+            aria-label={t('Close cart')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -50,7 +50,7 @@ export default function CartDrawer() {
                 </span>
               ) : (
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                  You unlocked VIP Priority Express Packaging!
+                  {t('You unlocked VIP Priority Express Packaging!')}
                 </span>
               )}
             </div>
@@ -70,16 +70,16 @@ export default function CartDrawer() {
               <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
                 <ShoppingBag className="w-8 h-8 text-slate-400" />
               </div>
-              <h3 className="font-bold text-slate-800 dark:text-white mb-1">Your cart is empty</h3>
+              <h3 className="font-bold text-slate-800 dark:text-white mb-1">{t('Your cart is empty')}</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
-                Explore laptops, RTX GPUs, or build a custom PC!
+                {t('Explore laptops, RTX GPUs, or build a custom PC!')}
               </p>
               <Link
                 to="/products"
                 onClick={() => setCartOpen(false)}
                 className="px-5 py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white font-semibold text-sm transition"
               >
-                Start Shopping
+                {t('Start Shopping')}
               </Link>
             </div>
           ) : (
@@ -109,7 +109,7 @@ export default function CartDrawer() {
                       <button
                         onClick={() => updateCartQty(item.slug, item.quantity - 1)}
                         className="p-1.5 hover:text-[#EF4A23] cursor-pointer"
-                        aria-label="Decrease quantity"
+                        aria-label={t('Decrease quantity')}
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
@@ -117,7 +117,7 @@ export default function CartDrawer() {
                       <button
                         onClick={() => updateCartQty(item.slug, item.quantity + 1)}
                         className="p-1.5 hover:text-[#EF4A23] cursor-pointer"
-                        aria-label="Increase quantity"
+                        aria-label={t('Increase quantity')}
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -125,7 +125,7 @@ export default function CartDrawer() {
                     <button
                       onClick={() => removeFromCart(item.slug)}
                       className="p-1.5 text-slate-400 hover:text-rose-500 transition cursor-pointer"
-                      aria-label="Remove item"
+                      aria-label={t('Remove item')}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -140,13 +140,13 @@ export default function CartDrawer() {
         {cart.length > 0 && (
           <div className="p-5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-500 dark:text-slate-400">Subtotal</span>
+              <span className="text-slate-500 dark:text-slate-400">{t('Subtotal')}</span>
               <span className="text-lg font-extrabold text-slate-900 dark:text-white">
                 {formatBDT(cartSubtotal)}
               </span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Delivery charge &amp; promo codes (e.g. <strong>PCBUILD1000</strong>, <strong>WELCOME500</strong>) applied at checkout.
+              {t('Delivery charge & promo codes')} (<strong>PCBUILD1000</strong>, <strong>WELCOME500</strong>) {t('applied at checkout.')}
             </p>
             <div className="grid grid-cols-2 gap-2.5">
               <Link
@@ -154,14 +154,14 @@ export default function CartDrawer() {
                 onClick={() => setCartOpen(false)}
                 className="py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-center text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
-                View Cart
+                {t('View Cart')}
               </Link>
               <Link
                 to="/checkout"
                 onClick={() => setCartOpen(false)}
                 className="py-2.5 px-4 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-center text-sm font-bold flex items-center justify-center gap-1.5 transition shadow-lg shadow-orange-500/20"
               >
-                Checkout <ArrowRight className="w-4 h-4" />
+                {t('Checkout')} <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>

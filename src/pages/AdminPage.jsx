@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import api from '../api/client';
+import { ALL_CATEGORIES } from '../utils/categories';
 
 import AdminOverview from '../components/admin/AdminOverview';
 import AdminProductsTab from '../components/admin/AdminProductsTab';
@@ -59,7 +60,7 @@ function downloadCsv(filename, rows) {
 }
 
 export default function AdminPage() {
-  const { user, showToast, categories: storefrontCategories, refreshCategories } = useApp();
+  const { user, showToast, categories: storefrontCategories, refreshCategories, t } = useApp();
 
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(false);
@@ -300,6 +301,19 @@ export default function AdminPage() {
     }
   };
 
+  const handleUpdateCategorySubCategories = async (id, subCategories) => {
+    try {
+      await api.put(`/admin/categories/${id}`, { subCategories });
+      await refreshCategories();
+      await loadAllAdminData();
+      showToast('Subcategories updated');
+      return true;
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to update subcategories', 'error');
+      return false;
+    }
+  };
+
   const handleDeleteCategory = async (category) => {
     if (!window.confirm(`Delete category "${category.name}"?`)) return;
     try {
@@ -324,12 +338,12 @@ export default function AdminPage() {
         <div className="w-16 h-16 rounded-2xl bg-[#081621] text-[#EF4A23] flex items-center justify-center mx-auto shadow-lg">
           <ShieldCheck className="w-9 h-9" />
         </div>
-        <h1 className="text-2xl font-extrabold">Business Story BD Admin Portal</h1>
+        <h1 className="text-2xl font-extrabold">{t('Business Story BD Admin Portal')}</h1>
         <p className="text-sm text-slate-500">
-          Sign in with an Admin account to manage products, product SEO, inventory, orders, coupons, and branches for businessstorybd.com.
+          {t('Sign in with an Admin account to manage products, product SEO, inventory, orders, coupons, and branches for businessstorybd.com.')}
         </p>
         <Link to="/account" className="inline-block px-5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 font-bold text-sm">
-          Admin Account Login
+          {t('Admin Account Login')}
         </Link>
       </div>
     );
@@ -339,17 +353,17 @@ export default function AdminPage() {
   const lowStockCount = analytics?.summary?.lowStockCount || 0;
 
   const SIDEBAR_ITEMS = [
-    { id: 'overview', label: 'Overview & Analytics', icon: LayoutDashboard },
-    { id: 'chat', label: 'Live Support Chat', icon: Headphones, badge: unreadChats > 0 ? `${unreadChats} new` : undefined },
-    { id: 'products', label: 'Products & Stock', icon: Package, badge: lowStockCount > 0 ? `${lowStockCount} low` : products.length },
-    { id: 'orders', label: 'Orders & Invoices', icon: ShoppingBag, badge: orders.length },
-    { id: 'users', label: 'Customers & Roles', icon: Users, badge: users.length },
-    { id: 'feedback', label: 'Q&A & Reviews', icon: MessageSquare, badge: unansweredCount > 0 ? `${unansweredCount} new` : feedback.questions.length },
-    { id: 'coupons', label: 'Offers & Coupons', icon: Tag, badge: coupons.length },
-    { id: 'branches', label: 'Store Branches', icon: MapPin, badge: branches.length },
-    { id: 'announcements', label: 'Navbar Announcements', icon: Megaphone, badge: announcements.filter((a) => a.active).length },
-    { id: 'categories', label: 'Product Categories', icon: Layers, badge: customCategories.length },
-    { id: 'builds', label: 'Saved PC Builds', icon: Cpu, badge: builds.length },
+    { id: 'overview', label: t('Overview & Analytics'), icon: LayoutDashboard },
+    { id: 'chat', label: t('Live Support Chat'), icon: Headphones, badge: unreadChats > 0 ? `${unreadChats} ${t('new')}` : undefined },
+    { id: 'products', label: t('Products & Stock'), icon: Package, badge: lowStockCount > 0 ? `${lowStockCount} ${t('low')}` : products.length },
+    { id: 'orders', label: t('Orders & Invoices'), icon: ShoppingBag, badge: orders.length },
+    { id: 'users', label: t('Customers & Roles'), icon: Users, badge: users.length },
+    { id: 'feedback', label: t('Q&A & Reviews'), icon: MessageSquare, badge: unansweredCount > 0 ? `${unansweredCount} ${t('new')}` : feedback.questions.length },
+    { id: 'coupons', label: t('Offers & Coupons'), icon: Tag, badge: coupons.length },
+    { id: 'branches', label: t('Store Branches'), icon: MapPin, badge: branches.length },
+    { id: 'announcements', label: t('Navbar Announcements'), icon: Megaphone, badge: announcements.filter((a) => a.active).length },
+    { id: 'categories', label: t('Product Categories'), icon: Layers, badge: customCategories.length },
+    { id: 'builds', label: t('Saved PC Builds'), icon: Cpu, badge: builds.length },
   ];
 
   return (
@@ -363,7 +377,7 @@ export default function AdminPage() {
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <div className="font-extrabold text-sm truncate">Admin Control</div>
+                <div className="font-extrabold text-sm truncate">{t('Admin Control')}</div>
                 <div className="text-[10px] text-slate-400 truncate">{user.email}</div>
               </div>
             </div>
@@ -404,14 +418,14 @@ export default function AdminPage() {
                 onClick={() => setProductModal({ open: true, product: null })}
                 className="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-[#EF4A23] text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition"
               >
-                <Plus className="w-3.5 h-3.5" /> Product
+                <Plus className="w-3.5 h-3.5" /> {t('Product')}
               </button>
               <button
                 onClick={loadAllAdminData}
                 disabled={loading}
                 className="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Sync
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> {t('Sync')}
               </button>
             </div>
           </div>
@@ -426,14 +440,14 @@ export default function AdminPage() {
                 {SIDEBAR_ITEMS.find((i) => i.id === activeTab)?.label}
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Real-time MongoDB sync — all changes &amp; SEO reflect immediately on businessstorybd.com
+                {t('Real-time MongoDB sync — all changes & SEO reflect immediately on businessstorybd.com')}
               </p>
             </div>
             <button
               onClick={() => setProductModal({ open: true, product: null })}
               className="px-4 py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-orange-500/20 cursor-pointer"
             >
-              <Plus className="w-4 h-4" /> Add New Product
+              <Plus className="w-4 h-4" /> {t('Add New Product')}
             </button>
           </div>
 
@@ -579,9 +593,17 @@ export default function AdminPage() {
 
           {activeTab === 'categories' && (
             <AdminCategoriesTab
-              categories={customCategories}
+              categories={[
+                ...ALL_CATEGORIES.map((category) => ({
+                  ...category,
+                  isBuiltIn: true,
+                  subCategories: category.subs,
+                })),
+                ...customCategories,
+              ]}
               onCreate={handleCreateCategory}
               onToggleActive={handleToggleCategory}
+              onUpdateSubCategories={handleUpdateCategorySubCategories}
               onDelete={handleDeleteCategory}
             />
           )}

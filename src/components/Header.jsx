@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   ArrowRight,
   LayoutGrid,
+  Languages,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import api from '../api/client';
@@ -34,7 +35,7 @@ const PRIMARY_NAV_NAMES = [
   'Accessories',
 ];
 export default function Header() {
-  const { theme, toggleTheme, cartCount, setCartOpen, compareList, user, categories = ALL_CATEGORIES } = useApp();
+  const { theme, toggleTheme, cartCount, setCartOpen, compareList, user, categories = ALL_CATEGORIES, language, setLanguage, t } = useApp();
   const navigate = useNavigate();
   const primaryNav = PRIMARY_NAV_NAMES
     .map((name) => categories.find((category) => category.name === name))
@@ -128,23 +129,23 @@ export default function Header() {
                 )}
               </div>
             ) : (
-              <span>Official Warranty &amp; Nationwide Delivery across Bangladesh</span>
+              <span>{t('Official Warranty & Nationwide Delivery across Bangladesh')}</span>
             )}
           </div>
           <div className="flex items-center gap-5">
             <a href="tel:+8801838703850" className="hover:text-white transition">
               +880 1838-703850
             </a>
-            <span>10AM - 8PM (Sat - Thu)</span>
+            <span>{t('10AM - 8PM (Sat - Thu)')}</span>
             <Link to="/offers" className="hover:text-white transition">
-              Offers
+              {t('Offers')}
             </Link>
             <Link to="/track-order" className="hover:text-white transition">
-              Track Order
+              {t('Track Order')}
             </Link>
             <Link to="/branches" className="hover:text-white transition flex items-center gap-1">
               <MapPin className="w-3 h-3 text-[#E8502A]" />
-              Showrooms
+              {t('Showrooms')}
             </Link>
           </div>
         </div>
@@ -157,7 +158,7 @@ export default function Header() {
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="lg:hidden p-2 -ml-2 rounded-xl hover:bg-white/10 transition cursor-pointer"
-            aria-label="Toggle Menu"
+            aria-label={t('Toggle Menu')}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -179,7 +180,7 @@ export default function Header() {
                   setQuery(e.target.value);
                   setShowDropdown(true);
                 }}
-                placeholder="Search laptops, GPUs, processors, monitors..."
+                placeholder={t('Search laptops, GPUs, processors, monitors...')}
                 className="w-full h-10 pl-11 pr-4 rounded-full bg-white/[0.07] hover:bg-white/[0.11] focus:bg-white text-white focus:text-slate-900 placeholder:text-slate-400 focus:placeholder:text-slate-500 text-[13px] outline-none ring-1 ring-white/10 focus:ring-2 focus:ring-[#E8502A]/60 transition-all"
               />
             </form>
@@ -189,7 +190,7 @@ export default function Header() {
               <div className="absolute left-0 right-0 top-12 bg-white dark:bg-[#0B111C] text-slate-900 dark:text-slate-100 rounded-2xl shadow-2xl shadow-black/25 border border-slate-200/80 dark:border-white/10 overflow-hidden z-50">
                 {suggestions.length === 0 ? (
                   <div className="p-6 text-xs text-slate-500 text-center">
-                    No instant matches for &ldquo;{query}&rdquo;. Press Enter to search the catalog.
+                    {t('No instant matches for')} &ldquo;{query}&rdquo;. {t('Press Enter to search the catalog.')}
                   </div>
                 ) : (
                   <div className="divide-y divide-slate-100 dark:divide-white/5 max-h-96 overflow-y-auto">
@@ -224,7 +225,7 @@ export default function Header() {
                       onClick={handleSearchSubmit}
                       className="w-full py-2.5 px-4 text-xs font-semibold text-[#E8502A] hover:bg-slate-50 dark:hover:bg-white/5 flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      View all results for &ldquo;{query}&rdquo; <ArrowRight className="w-3.5 h-3.5" />
+                      {t('View all results for')} &ldquo;{query}&rdquo; <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 )}
@@ -239,14 +240,24 @@ export default function Header() {
               className="px-3.5 md:px-4 h-9 rounded-full bg-white text-[#080D16] hover:bg-[#E8502A] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all duration-200 shadow-sm shrink-0"
             >
               <Cpu className="w-3.5 h-3.5" />
-              <span>PC Builder</span>
+              <span>{t('PC Builder')}</span>
             </Link>
+
+            <button
+              onClick={() => setLanguage(language === 'bn' ? 'en' : 'bn')}
+              title={language === 'bn' ? 'Switch to English' : 'বাংলা ভাষায় দেখুন'}
+              aria-label={language === 'bn' ? 'Switch to English' : 'Switch to Bangla'}
+              className="h-9 px-2.5 rounded-full hover:bg-white/10 flex items-center gap-1 transition text-xs font-bold text-slate-200 cursor-pointer"
+            >
+              <Languages className="w-4 h-4" />
+              {language === 'bn' ? 'English' : 'বাংলা'}
+            </button>
 
             <Link
               to="/compare"
               className="relative w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition text-slate-300 hover:text-white"
-              title="Compare Products"
-              aria-label="Compare Products"
+              title={t('Compare Products')}
+              aria-label={t('Compare Products')}
             >
               <GitCompare className="w-4 h-4" />
               {compareList.length > 0 && (
@@ -258,9 +269,9 @@ export default function Header() {
 
             <button
               onClick={toggleTheme}
-              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              title={t(theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode')}
               className="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition text-slate-300 hover:text-white cursor-pointer"
-              aria-label="Toggle dark mode"
+              aria-label={t('Toggle dark mode')}
             >
               {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -268,7 +279,7 @@ export default function Header() {
             <Link
               to={user?.role === 'admin' ? '/admin' : '/account'}
               className="h-9 px-2.5 rounded-full hover:bg-white/10 flex items-center gap-1.5 transition text-xs font-medium text-slate-200 hover:text-white"
-              title={user ? user.name : 'Account'}
+              title={user ? user.name : t('Account')}
             >
               {user?.role === 'admin' ? (
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -276,14 +287,14 @@ export default function Header() {
                 <User className="w-4 h-4" />
               )}
               <span className="hidden lg:inline max-w-[78px] truncate">
-                {user ? user.name.split(' ')[0] : 'Sign In'}
+                {user ? user.name.split(' ')[0] : t('Sign In')}
               </span>
             </Link>
 
             <button
               onClick={() => setCartOpen(true)}
               className="relative w-9 h-9 rounded-full bg-white/10 hover:bg-[#E8502A] flex items-center justify-center transition cursor-pointer"
-              aria-label="Open Cart"
+              aria-label={t('Open Cart')}
             >
               <ShoppingBag className="w-4 h-4" />
               {cartCount > 0 && (
@@ -303,7 +314,7 @@ export default function Header() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search products, brands..."
+              placeholder={t('Search products, brands...')}
               className="w-full h-9 pl-10 pr-4 rounded-full bg-white/[0.09] text-white placeholder:text-slate-400 text-xs outline-none ring-1 ring-white/10"
             />
           </form>
@@ -322,7 +333,7 @@ export default function Header() {
                 className="h-8 px-3.5 rounded-full bg-[#0B1220] dark:bg-white text-white dark:text-[#0B1220] text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-[#E8502A] dark:hover:bg-[#E8502A] dark:hover:text-white transition whitespace-nowrap"
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
-                <span>All Categories</span>
+                <span>{t('All Categories')}</span>
                 <ChevronDown
                   className={`w-3 h-3 opacity-80 transition-transform duration-200 ${
                     allCatsOpen ? 'rotate-180' : 'group-hover:rotate-180'
@@ -435,7 +446,7 @@ export default function Header() {
       {mobileMenuOpen && (
         <div className="lg:hidden bg-white dark:bg-[#0B111C] border-b border-slate-200 dark:border-white/10 px-5 py-4 space-y-3 shadow-2xl max-h-[75vh] overflow-y-auto">
           <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
-            All Categories ({categories.length})
+            {t('All Categories')} ({categories.length})
           </div>
           <div className="grid grid-cols-2 gap-2">
             {categories.map((cat) => (

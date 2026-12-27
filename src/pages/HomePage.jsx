@@ -62,7 +62,7 @@ const BRANDS = [
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const { categories = ALL_CATEGORIES } = useApp();
+  const { categories = ALL_CATEGORIES, t } = useApp();
   const [slide, setSlide] = useState(0);
   const [featured, setFeatured] = useState([]);
   const [flashDeals, setFlashDeals] = useState([]);
@@ -180,7 +180,7 @@ export default function HomePage() {
         <div className="lg:col-span-8 xl:col-span-9 relative rounded-[28px] overflow-hidden bg-[#060B14] text-white min-h-[410px] md:min-h-[460px] flex items-center ring-1 ring-white/10 shadow-[0_24px_60px_-24px_rgba(2,6,23,0.55)]">
           <img
             src={currentHero.image}
-            alt={currentHero.title}
+            alt={t(currentHero.title)}
             className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
               slide === 0 ? 'opacity-55 object-right' : 'opacity-35'
             }`}
@@ -192,15 +192,15 @@ export default function HomePage() {
           <div className="relative z-10 p-8 md:p-12 lg:p-14 max-w-xl space-y-5">
             <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase text-slate-300">
               <span className="w-6 h-[1.5px] bg-[#E8502A]" />
-              {currentHero.eyebrow}
+              {t(currentHero.eyebrow)}
             </div>
 
             <h1 className="font-display text-3xl sm:text-5xl font-extrabold leading-[1.08] tracking-[-0.035em] text-white">
-              {currentHero.title}
+              {t(currentHero.title)}
             </h1>
 
             <p className="text-sm sm:text-[15px] text-slate-300/90 leading-relaxed max-w-md font-normal">
-              {currentHero.subtitle}
+              {t(currentHero.subtitle)}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -208,14 +208,14 @@ export default function HomePage() {
                 to={currentHero.ctaLink}
                 className="h-11 px-6 rounded-full bg-white text-[#060B14] hover:bg-[#E8502A] hover:text-white font-semibold text-[13px] inline-flex items-center gap-2 transition-all duration-200 shadow-lg shadow-black/25"
               >
-                {currentHero.ctaText}
+                {t(currentHero.ctaText)}
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to={currentHero.secondaryLink}
                 className="h-11 px-5 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-white font-medium text-[13px] inline-flex items-center backdrop-blur-md transition"
               >
-                {currentHero.secondaryText}
+                {t(currentHero.secondaryText)}
               </Link>
             </div>
           </div>
@@ -237,14 +237,14 @@ export default function HomePage() {
             <button
               onClick={() => setSlide((s) => (s - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center transition cursor-pointer"
-              aria-label="Previous slide"
+              aria-label={t('Previous slide')}
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => setSlide((s) => (s + 1) % HERO_SLIDES.length)}
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center transition cursor-pointer"
-              aria-label="Next slide"
+              aria-label={t('Next slide')}
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -267,13 +267,13 @@ export default function HomePage() {
             </div>
             <div className="relative mt-6">
               <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#E8502A]">
-                Compatibility Engine
+                {t('Compatibility Engine')}
               </div>
               <h2 className="font-display text-lg font-bold mt-1 leading-snug">
-                Smart PC Builder
+                {t('Smart PC Builder')}
               </h2>
               <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                Multi-RAM, multi-SSD, live socket check &amp; PSU wattage calculator.
+                {t('Multi-RAM, multi-SSD, live socket check & PSU wattage calculator.')}
               </p>
             </div>
           </Link>
@@ -284,25 +284,25 @@ export default function HomePage() {
               <div className="flex items-center gap-2 mb-1.5">
                 <PackageSearch className="w-4 h-4 text-[#E8502A]" />
                 <h2 className="font-semibold text-[13.5px] text-slate-900 dark:text-white">
-                  Track Shipment
+                  {t('Track Shipment')}
                 </h2>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mb-3.5">
-                Enter your Order ID for live courier status.
+                {t('Enter your Order ID for live courier status.')}
               </p>
               <form onSubmit={handleQuickTrack} className="space-y-2.5">
                 <input
                   type="text"
                   value={trackInput}
                   onChange={(e) => setTrackInput(e.target.value)}
-                  placeholder="Enter your Order ID"
+                  placeholder={t('Enter your Order ID')}
                   className="w-full h-10 px-4 rounded-full border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-medium outline-none focus:ring-2 focus:ring-[#E8502A]/40 focus:border-[#E8502A] transition"
                 />
                 <button
                   type="submit"
                   className="w-full h-10 rounded-full bg-[#0B1220] hover:bg-[#E8502A] dark:bg-white dark:text-[#0B1220] dark:hover:bg-[#E8502A] dark:hover:text-white text-white text-xs font-semibold transition cursor-pointer"
                 >
-                  Track Live
+                  {t('Track Live')}
                 </button>
               </form>
             </div>
@@ -328,9 +328,9 @@ export default function HomePage() {
             </div>
             <div className="min-w-0">
               <div className="text-[13.5px] font-semibold text-slate-900 dark:text-white">
-                {item.title}
+                {t(item.title)}
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{item.desc}</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{t(item.desc)}</div>
             </div>
           </Link>
         ))}
@@ -341,17 +341,17 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E8502A] mb-1">
-              All {categories.length} Departments
+            {t('All Departments')} ({categories.length})
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
-              Shop by category
+              {t('Shop by category')}
             </h2>
           </div>
           <Link
             to="/products"
             className="text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white inline-flex items-center gap-1 transition"
           >
-            Explore full catalog <ArrowRight className="w-3.5 h-3.5" />
+            {t('Explore full catalog')} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
@@ -397,9 +397,9 @@ export default function HomePage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E8502A] mb-1">
-                Limited Time
+                {t('Limited Time')}
               </div>
-              <h2 className="font-display text-2xl md:text-3xl font-extrabold">Flash Deals</h2>
+              <h2 className="font-display text-2xl md:text-3xl font-extrabold">{t('Flash Deals')}</h2>
             </div>
             <div className="flex items-center gap-2">
               {[
@@ -433,10 +433,10 @@ export default function HomePage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E8502A] mb-1">
-              Curated Selection
+              {t('Curated Selection')}
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
-              Featured products
+              {t('Featured products')}
             </h2>
           </div>
 
@@ -453,7 +453,7 @@ export default function HomePage() {
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
-                {tab}
+                {t(tab)}
               </button>
             ))}
           </div>
@@ -472,12 +472,12 @@ export default function HomePage() {
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">
               <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                {featured.length === 0 ? 'Your storefront is ready' : `No products in ${activeTab}`}
+                {featured.length === 0 ? t('Your storefront is ready') : `${t('No products in')} ${t(activeTab)}`}
               </h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                 {featured.length === 0
-                  ? 'Add official products with specs, compatibility tags, and SEO metadata directly from the Admin Console.'
-                  : 'Switch to another category or add featured items from your Admin Console.'}
+                  ? t('Add official products with specs, compatibility tags, and SEO metadata directly from the Admin Console.')
+                  : t('Switch to another category or add featured items from your Admin Console.')}
               </p>
             </div>
             <div className="pt-2">
@@ -485,7 +485,7 @@ export default function HomePage() {
                 to="/admin"
                 className="h-10 px-6 rounded-full bg-[#0B1220] hover:bg-[#E8502A] dark:bg-white dark:text-[#0B1220] dark:hover:bg-[#E8502A] dark:hover:text-white text-white text-xs font-semibold inline-flex items-center gap-2 transition"
               >
-                Open Admin Console
+                {t('Open Admin Console')}
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

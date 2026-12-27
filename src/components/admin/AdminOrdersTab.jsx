@@ -11,6 +11,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { formatBDT } from '../../utils/format';
+import { useApp } from '../../context/AppContext';
 
 const ORDER_STATUSES = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
 const PAYMENT_STATUSES = ['Pending', 'Paid', 'Failed'];
@@ -22,6 +23,7 @@ export default function AdminOrdersTab({
   onUpdateOrder,
   onExportCsv,
 }) {
+  const { t } = useApp();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [paymentFilter, setPaymentFilter] = useState('All');
@@ -86,7 +88,7 @@ export default function AdminOrdersTab({
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Order ID, phone, name, TrxID..."
+              placeholder={t('Search Order ID, phone, name, TrxID...')}
               className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs outline-none focus:border-[#EF4A23]"
             />
           </div>
@@ -96,7 +98,7 @@ export default function AdminOrdersTab({
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
           >
-            <option value="All">All Statuses</option>
+            <option value="All">{t('All Statuses')}</option>
             {ORDER_STATUSES.map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
@@ -107,7 +109,7 @@ export default function AdminOrdersTab({
             onChange={(e) => setPaymentFilter(e.target.value)}
             className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold"
           >
-            <option value="All">All Payments</option>
+            <option value="All">{t('All Payments')}</option>
             {['COD', 'bKash', 'Nagad', 'Card'].map((m) => (
               <option key={m} value={m}>{m}</option>
             ))}
@@ -127,13 +129,13 @@ export default function AdminOrdersTab({
         <table className="w-full min-w-[900px] text-left text-xs">
           <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase">
             <tr>
-              <th className="p-3.5">Order ID &amp; Date</th>
-              <th className="p-3.5">Customer &amp; City</th>
-              <th className="p-3.5">Items / Delivery</th>
-              <th className="p-3.5">Total &amp; Coupon</th>
-              <th className="p-3.5">Payment</th>
-              <th className="p-3.5">Quick Status</th>
-              <th className="p-3.5 text-right">Invoice</th>
+              <th className="p-3.5">{t('Order ID & Date')}</th>
+              <th className="p-3.5">{t('Customer & City')}</th>
+              <th className="p-3.5">{t('Items / Delivery')}</th>
+              <th className="p-3.5">{t('Total & Coupon')}</th>
+              <th className="p-3.5">{t('Payment')}</th>
+              <th className="p-3.5">{t('Quick Status')}</th>
+              <th className="p-3.5 text-right">{t('Invoice')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -203,7 +205,7 @@ export default function AdminOrdersTab({
           </tbody>
         </table>
         {filtered.length === 0 && (
-          <div className="p-10 text-center text-sm text-slate-500">No orders found.</div>
+          <div className="p-10 text-center text-sm text-slate-500">{t('No orders found.')}</div>
         )}
       </div>
 

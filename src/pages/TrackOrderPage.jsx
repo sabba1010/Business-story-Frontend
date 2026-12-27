@@ -4,10 +4,12 @@ import { PackageSearch, CheckCircle2, Clock, Truck, Box } from 'lucide-react';
 import api from '../api/client';
 import { formatBDT } from '../utils/format';
 import SEO from '../components/SEO';
+import { useApp } from '../context/AppContext';
 
 const STEPS = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'];
 
 export default function TrackOrderPage() {
+  const { t } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
   const [orderId, setOrderId] = useState(searchParams.get('id') || '');
   const [order, setOrder] = useState(null);
@@ -23,7 +25,7 @@ export default function TrackOrderPage() {
       setOrder(res.data.order);
     } catch (err) {
       setOrder(null);
-      setError(err.response?.data?.message || 'Order not found');
+      setError(err.response?.data?.message || t('Order not found'));
     } finally {
       setLoading(false);
     }
@@ -53,9 +55,9 @@ export default function TrackOrderPage() {
       />
       <div className="bg-gradient-to-r from-[#06101B] to-[#112842] text-white rounded-3xl p-7 text-center space-y-4">
         <PackageSearch className="w-10 h-10 text-[#F05A28] mx-auto" />
-        <h1 className="text-2xl md:text-3xl font-extrabold">Live Order Tracking</h1>
+        <h1 className="text-2xl md:text-3xl font-extrabold">{t('Live Order Tracking')}</h1>
         <p className="text-xs sm:text-sm text-slate-300">
-          Enter your Business Story BD Order ID to check real-time warehouse &amp; courier progress.
+          {t('Enter your Business Story BD Order ID to check real-time warehouse & courier progress.')}
         </p>
 
         <form onSubmit={handleSubmit} className="max-w-md mx-auto flex gap-2">
@@ -63,20 +65,20 @@ export default function TrackOrderPage() {
             type="text"
             value={orderId}
             onChange={(e) => setOrderId(e.target.value)}
-            placeholder="Enter your Order ID"
+            placeholder={t('Enter your Order ID')}
             className="flex-1 px-4 py-3 rounded-xl bg-white text-slate-900 text-sm font-bold outline-none"
           />
           <button
             type="submit"
             className="px-6 py-3 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white font-bold text-sm cursor-pointer"
           >
-            Track
+            {t('Track')}
           </button>
         </form>
 
       </div>
 
-      {loading && <div className="text-center py-8 text-sm text-slate-500">Checking live order status...</div>}
+      {loading && <div className="text-center py-8 text-sm text-slate-500">{t('Checking live order status...')}</div>}
       {error && (
         <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/30 text-rose-600 dark:text-rose-300 text-sm font-semibold text-center">
           {error}
@@ -87,14 +89,14 @@ export default function TrackOrderPage() {
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 md:p-8 border border-slate-200 dark:border-slate-800 space-y-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
-              <div className="text-xs text-slate-400 font-bold uppercase">Order ID</div>
+              <div className="text-xs text-slate-400 font-bold uppercase">{t('Order ID')}</div>
               <div className="text-xl font-extrabold text-[#EF4A23]">{order.orderNumber}</div>
             </div>
             <div className="text-right">
               <span className="px-3.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
-                Status: {order.status}
+                {t('Status')}: {t(order.status)}
               </span>
-              <div className="text-xs text-slate-500 mt-1">Total: {formatBDT(order.total)} ({order.paymentMethod})</div>
+              <div className="text-xs text-slate-500 mt-1">{t('Total')}: {formatBDT(order.total)} ({order.paymentMethod})</div>
             </div>
           </div>
 
@@ -114,7 +116,7 @@ export default function TrackOrderPage() {
                     {done ? <CheckCircle2 className="w-5 h-5" /> : idx + 1}
                   </div>
                   <div className={`text-[11px] font-bold ${done ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>
-                    {st}
+                    {t(st)}
                   </div>
                 </div>
               );
@@ -124,7 +126,7 @@ export default function TrackOrderPage() {
           {/* Timeline Logs */}
           <div className="space-y-3 pt-2">
             <h3 className="font-bold text-sm flex items-center gap-2">
-              <Truck className="w-4 h-4 text-[#EF4A23]" /> Shipment History
+              <Truck className="w-4 h-4 text-[#EF4A23]" /> {t('Shipment History')}
             </h3>
             <div className="space-y-2.5 border-l-2 border-[#EF4A23]/40 pl-4 ml-2">
               {(order.timeline || []).slice().reverse().map((ev, idx) => (
@@ -145,7 +147,7 @@ export default function TrackOrderPage() {
           {/* Items */}
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
             <h3 className="font-bold text-sm flex items-center gap-2">
-              <Box className="w-4 h-4 text-[#EF4A23]" /> Ordered Items
+              <Box className="w-4 h-4 text-[#EF4A23]" /> {t('Ordered Items')}
             </h3>
             {order.items.map((item, i) => (
               <div key={i} className="flex justify-between text-xs py-1.5">

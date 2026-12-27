@@ -20,7 +20,7 @@ const QUICK_REPLIES = [
 ];
 
 export default function AdminSupportChatTab({ onUnreadChange }) {
-  const { showToast } = useApp();
+  const { showToast, t } = useApp();
   const [conversations, setConversations] = useState([]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
@@ -139,7 +139,7 @@ export default function AdminSupportChatTab({ onUnreadChange }) {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search customer or message..."
+              placeholder={t('Search customer or message...')}
               className="w-full h-9 pl-9 pr-3 rounded-xl bg-slate-100 dark:bg-white/[0.05] text-xs outline-none focus:ring-2 focus:ring-[#E8502A]/40"
             />
           </div>
@@ -164,7 +164,7 @@ export default function AdminSupportChatTab({ onUnreadChange }) {
           {filtered.length === 0 ? (
             <div className="p-10 text-center space-y-2">
               <MessageSquare className="w-7 h-7 text-slate-300 mx-auto" />
-              <p className="text-xs font-semibold text-slate-500">No support chats yet</p>
+              <p className="text-xs font-semibold text-slate-500">{t('No support chats yet')}</p>
               <p className="text-[11px] text-slate-400">
                 When a user messages from the Live Support widget, it appears here instantly.
               </p>
@@ -219,7 +219,7 @@ export default function AdminSupportChatTab({ onUnreadChange }) {
             <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-white/5 flex items-center justify-center">
               <MessageSquare className="w-5 h-5 text-slate-400" />
             </div>
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white">Select a conversation</h3>
+            <h3 className="font-bold text-sm text-slate-900 dark:text-white">{t('Select a conversation')}</h3>
             <p className="text-xs text-slate-500 max-w-xs">
               Pick any customer chat on the left to reply in real time.
             </p>
@@ -276,7 +276,7 @@ export default function AdminSupportChatTab({ onUnreadChange }) {
                 <button
                   onClick={() => handleDelete(activeChat._id)}
                   className="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10 cursor-pointer"
-                  title="Delete conversation"
+                  title={t('Delete conversation')}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -341,7 +341,7 @@ export default function AdminSupportChatTab({ onUnreadChange }) {
                 type="text"
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
-                placeholder="Type your reply to the customer..."
+                placeholder={t('Type your reply to the customer...')}
                 className="flex-1 h-10 px-4 rounded-full bg-slate-100 dark:bg-white/[0.06] text-xs outline-none focus:ring-2 focus:ring-[#E8502A]/40"
               />
               <button

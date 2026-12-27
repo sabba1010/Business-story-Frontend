@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import api from '../api/client';
 import { ALL_CATEGORIES, mergeCategories } from '../utils/categories';
+import { BANGLA_TRANSLATIONS } from '../utils/translations';
 
 const AppContext = createContext(null);
 
@@ -13,8 +14,16 @@ function safeParse(key, fallback) {
   }
 }
 
+function getInitialLanguage() {
+  const savedLanguage = localStorage.getItem('tp_language');
+  if (savedLanguage === 'bn' || savedLanguage === 'en') return savedLanguage;
+  const browserLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
+  return browserLanguages.some((language) => language?.toLowerCase().startsWith('bn')) ? 'bn' : 'en';
+}
+
 export function AppProvider({ children }) {
   const [theme, setTheme] = useState(() => localStorage.getItem('tp_theme') || 'light');
+  const [language, setLanguage] = useState(getInitialLanguage);
   const [user, setUser] = useState(() => safeParse('tp_user', null));
   const [token, setToken] = useState(() => localStorage.getItem('tp_token') || '');
   const [cart, setCart] = useState(() => safeParse('tp_cart', []));
@@ -31,6 +40,11 @@ export function AppProvider({ children }) {
     else root.classList.remove('dark');
     localStorage.setItem('tp_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    localStorage.setItem('tp_language', language);
+  }, [language]);
 
   useEffect(() => {
     localStorage.setItem('tp_cart', JSON.stringify(cart));
@@ -51,6 +65,11 @@ export function AppProvider({ children }) {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3200);
   }, []);
+
+  const t = useCallback(
+    (text) => (language === 'bn' ? BANGLA_TRANSLATIONS[text] || text : text),
+    [language]
+  );
 
   const refreshCategories = useCallback(async () => {
     const response = await api.get('/store/categories');
@@ -221,6 +240,9 @@ export function AppProvider({ children }) {
       value={{
         theme,
         toggleTheme,
+        language,
+        setLanguage,
+        t,
         user,
         setUser,
         token,

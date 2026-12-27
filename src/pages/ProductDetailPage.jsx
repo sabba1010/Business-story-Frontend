@@ -28,7 +28,7 @@ export default function ProductDetailPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { addToCart, addToCompare, compareList, toggleWishlist, wishlistIds, user, showToast } = useApp();
+  const { addToCart, addToCompare, compareList, toggleWishlist, wishlistIds, user, showToast, t } = useApp();
 
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
@@ -90,9 +90,9 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-2xl font-extrabold mb-2">Product Not Found</h1>
+        <h1 className="text-2xl font-extrabold mb-2">{t('Product Not Found')}</h1>
         <Link to="/products" className="text-[#EF4A23] font-bold hover:underline">
-          ← Return to Store Catalog
+          ← {t('Return to Store Catalog')}
         </Link>
       </div>
     );
@@ -169,7 +169,7 @@ export default function ProductDetailPage() {
       />
       {/* Breadcrumb */}
       <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
-        <Link to="/" className="hover:text-[#EF4A23]">Home</Link>
+        <Link to="/" className="hover:text-[#EF4A23]">{t('Home')}</Link>
         <ChevronRight className="w-3.5 h-3.5" />
         <Link to={`/products?category=${encodeURIComponent(product.category)}`} className="hover:text-[#EF4A23]">
           {product.category}
@@ -252,7 +252,7 @@ export default function ProductDetailPage() {
           {/* Key Features */}
           {product.keyFeatures?.length > 0 && (
             <div className="space-y-1.5">
-              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">Key Features</h2>
+              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">{t('Key Features')}</h2>
               <ul className="space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
                 {product.keyFeatures.map((feat, idx) => (
                   <li key={idx} className="flex items-start gap-2">
@@ -267,7 +267,7 @@ export default function ProductDetailPage() {
           {/* Dual Price & Interactive 0% EMI Selector (Better than Star Tech!) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div className="p-4 rounded-2xl border-2 border-[#EF4A23] bg-orange-50/50 dark:bg-orange-500/10">
-              <div className="text-xs font-bold text-[#EF4A23] uppercase">Cash Discount Price</div>
+              <div className="text-xs font-bold text-[#EF4A23] uppercase">{t('Cash Discount Price')}</div>
               <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
                 {formatBDT(product.price)}
               </div>
@@ -313,7 +313,7 @@ export default function ProductDetailPage() {
               <button
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
                 className="px-3 hover:text-[#EF4A23] cursor-pointer"
-                aria-label="Decrease"
+                aria-label={t('Decrease')}
               >
                 <Minus className="w-4 h-4" />
               </button>
@@ -321,7 +321,7 @@ export default function ProductDetailPage() {
               <button
                 onClick={() => setQty((q) => q + 1)}
                 className="px-3 hover:text-[#EF4A23] cursor-pointer"
-                aria-label="Increase"
+                aria-label={t('Increase')}
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -362,7 +362,7 @@ export default function ProductDetailPage() {
                   ? 'border-rose-500 bg-rose-500/10 text-rose-500'
                   : 'border-slate-300 dark:border-slate-700 hover:text-rose-500'
               }`}
-              aria-label="Wishlist"
+              aria-label={t('Wishlist')}
             >
               <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
             </button>
@@ -372,11 +372,11 @@ export default function ProductDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300">
               <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span><strong>Warranty:</strong> {product.warranty}</span>
+              <span><strong>{t('Warranty')}:</strong> {product.warranty}</span>
             </div>
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300">
               <Truck className="w-4 h-4 text-[#EF4A23] shrink-0" />
-              <span><strong>Delivery:</strong> Dhaka ৳60 (Same Day) • Outside ৳120</span>
+              <span><strong>{t('Delivery')}:</strong> {t('Dhaka')} ৳60 ({t('Same Day')}) • {t('Outside Dhaka')} ৳120</span>
             </div>
           </div>
         </div>
@@ -428,7 +428,7 @@ export default function ProductDetailPage() {
                   Warranty Information
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 py-2.5 px-4 text-sm">
-                  <div className="text-slate-500 dark:text-slate-400 font-medium">Official Warranty</div>
+                  <div className="text-slate-500 dark:text-slate-400 font-medium">{t('Official Warranty')}</div>
                   <div className="sm:col-span-2 font-semibold">{product.warranty}</div>
                 </div>
               </div>
@@ -450,7 +450,7 @@ export default function ProductDetailPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-7 space-y-4">
                 {product.questions?.length === 0 ? (
-                  <p className="text-sm text-slate-500">No questions asked yet. Ask our hardware specialists anything!</p>
+                  <p className="text-sm text-slate-500">{t('No questions asked yet. Ask our hardware specialists anything!')}</p>
                 ) : (
                   product.questions.map((q, idx) => (
                     <div key={idx} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
@@ -474,11 +474,11 @@ export default function ProductDetailPage() {
                 )}
               </div>
               <form onSubmit={handleQuestionSubmit} className="lg:col-span-5 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3 h-fit">
-                <h4 className="font-bold text-sm">Ask a Question</h4>
+                <h4 className="font-bold text-sm">{t('Ask a Question')}</h4>
                 <input
                   type="text"
                   required
-                  placeholder="Your Name"
+                  placeholder={t('Your Name')}
                   value={questionForm.userName}
                   onChange={(e) => setQuestionForm((f) => ({ ...f, userName: e.target.value }))}
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none focus:border-[#EF4A23]"
@@ -486,7 +486,7 @@ export default function ProductDetailPage() {
                 <textarea
                   rows={3}
                   required
-                  placeholder="Ask about compatibility, warranty, or stock..."
+                  placeholder={t('Ask about compatibility, warranty, or stock...')}
                   value={questionForm.question}
                   onChange={(e) => setQuestionForm((f) => ({ ...f, question: e.target.value }))}
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none focus:border-[#EF4A23]"
@@ -541,7 +541,7 @@ export default function ProductDetailPage() {
                 {reviewEligibility.canReview ? (
                   <form onSubmit={handleReviewSubmit} className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-emerald-500/30 space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <h4 className="font-bold text-sm">Write a Verified Review</h4>
+                      <h4 className="font-bold text-sm">{t('Write a Verified Review')}</h4>
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
                         <BadgeCheck className="w-3 h-3" /> Order {reviewEligibility.orderNumber}
                       </span>
@@ -550,7 +550,7 @@ export default function ProductDetailPage() {
                       Reviewing as <strong className="text-slate-900 dark:text-white">{user?.name}</strong>
                     </div>
                     <div className="flex items-center gap-2 text-xs">
-                      <span>Rating:</span>
+                      <span>{t('Rating')}:</span>
                       {[1, 2, 3, 4, 5].map((star) => (
                         <button
                           type="button"
@@ -569,7 +569,7 @@ export default function ProductDetailPage() {
                     <textarea
                       rows={3}
                       required
-                      placeholder="Share your honest experience with this product..."
+                      placeholder={t('Share your honest experience with this product...')}
                       value={reviewForm.comment}
                       onChange={(e) => setReviewForm((f) => ({ ...f, comment: e.target.value }))}
                       className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none focus:border-[#E8502A]"
@@ -592,14 +592,14 @@ export default function ProductDetailPage() {
                     </div>
                     {reviewEligibility.reason === 'already_reviewed' ? (
                       <>
-                        <h4 className="font-bold text-sm">Thank you for your review!</h4>
+                        <h4 className="font-bold text-sm">{t('Thank you for your review!')}</h4>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           You have already submitted a verified buyer review for this product.
                         </p>
                       </>
                     ) : reviewEligibility.reason === 'not_logged_in' ? (
                       <>
-                        <h4 className="font-bold text-sm">Verified Buyer Reviews Only</h4>
+                        <h4 className="font-bold text-sm">{t('Verified Buyer Reviews Only')}</h4>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           Please sign in to your account after purchasing this product to write a review.
                         </p>
@@ -612,7 +612,7 @@ export default function ProductDetailPage() {
                       </>
                     ) : (
                       <>
-                        <h4 className="font-bold text-sm">Purchase Required to Review</h4>
+                        <h4 className="font-bold text-sm">{t('Purchase Required to Review')}</h4>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           Only customers who have purchased this product from Business Story BD can submit a review.
                         </p>
@@ -629,7 +629,7 @@ export default function ProductDetailPage() {
       {/* Related Products */}
       {related.length > 0 && (
         <section>
-          <h2 className="text-xl font-extrabold mb-4">Related Products</h2>
+          <h2 className="text-xl font-extrabold mb-4">{t('Related Products')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {related.map((p) => (
               <ProductCard key={p._id} product={p} compact />
