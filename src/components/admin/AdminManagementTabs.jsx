@@ -366,14 +366,214 @@ export function AdminCouponsTab({ coupons, onCreate, onToggleActive, onDelete })
   );
 }
 
+// ==================== 4. NAVBAR ANNOUNCEMENTS ====================
+export function AdminAnnouncementsTab({ announcements, onCreate, onToggleActive, onDelete }) {
+  const [form, setForm] = useState({
+    text: '',
+    link: '',
+    priority: 0,
+    active: true,
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await onCreate(form);
+    setForm({ text: '', link: '', priority: 0, active: true });
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <form
+        onSubmit={handleSubmit}
+        className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3 h-fit"
+      >
+        <h3 className="font-extrabold text-sm flex items-center gap-1.5">
+          <Tag className="w-4 h-4 text-[#EF4A23]" /> Add Navbar Announcement
+        </h3>
+        <textarea
+          required
+          maxLength={220}
+          rows={3}
+          placeholder="Example: Eid offer - free delivery on orders above ৳5,000"
+          value={form.text}
+          onChange={(e) => setForm({ ...form, text: e.target.value })}
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs resize-none"
+        />
+        <input
+          placeholder="Optional link (https://... or /offers)"
+          value={form.link}
+          onChange={(e) => setForm({ ...form, link: e.target.value })}
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+        />
+        <div className="grid grid-cols-2 gap-2.5">
+          <input
+            type="number"
+            min="0"
+            placeholder="Priority"
+            value={form.priority}
+            onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })}
+            className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+          />
+          <button
+            type="button"
+            onClick={() => setForm({ ...form, active: !form.active })}
+            className={`px-3 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+              form.active
+                ? 'bg-emerald-500/15 text-emerald-600'
+                : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+            }`}
+          >
+            {form.active ? 'Active' : 'Paused'}
+          </button>
+        </div>
+        <button className="w-full py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+          <Plus className="w-4 h-4" /> Publish to Navbar
+        </button>
+      </form>
+
+      <div className="lg:col-span-8 space-y-3">
+        {announcements.length === 0 ? (
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">
+            No navbar announcements yet.
+          </div>
+        ) : (
+          announcements.map((item) => (
+            <div
+              key={item._id}
+              className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4"
+            >
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="text-xs font-bold break-words">{item.text}</div>
+                <div className="text-[11px] text-slate-500 truncate">
+                  {item.link || 'No link'} • Priority: {item.priority || 0}
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => onToggleActive(item._id, !item.active)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                    item.active
+                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                      : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                  }`}
+                >
+                  {item.active ? 'Active' : 'Paused'}
+                </button>
+                <button
+                  onClick={() => onDelete(item._id)}
+                  className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+                  title="Delete announcement"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ==================== 5. PRODUCT CATEGORIES ====================
+export function AdminCategoriesTab({ categories, onCreate, onToggleActive, onDelete }) {
+  const [name, setName] = useState('');
+  const [subCategoriesText, setSubCategoriesText] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const created = await onCreate({
+      name: name.trim(),
+      subCategories: subCategoriesText.split('\n').map((item) => item.trim()).filter(Boolean),
+    });
+    if (!created) return;
+    setName('');
+    setSubCategoriesText('');
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <form
+        onSubmit={handleSubmit}
+        className="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3 h-fit"
+      >
+        <h3 className="font-extrabold text-sm flex items-center gap-1.5">
+          <Plus className="w-4 h-4 text-[#EF4A23]" /> Create Product Category
+        </h3>
+        <input
+          required
+          maxLength={50}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Category name (e.g. Smart Home)"
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+        />
+        <textarea
+          rows={5}
+          value={subCategoriesText}
+          onChange={(e) => setSubCategoriesText(e.target.value)}
+          placeholder={'Subcategories (optional, one per line)\nSmart Bulb\nSmart Plug'}
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs resize-y"
+        />
+        <button className="w-full py-2.5 rounded-xl bg-[#EF4A23] hover:bg-[#d93d18] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+          <Plus className="w-4 h-4" /> Create Category
+        </button>
+      </form>
+
+      <div className="lg:col-span-8 space-y-3">
+        {categories.length === 0 ? (
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">
+            No custom categories yet.
+          </div>
+        ) : (
+          categories.map((category) => (
+            <div
+              key={category._id}
+              className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4"
+            >
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="text-xs font-bold">{category.name}</div>
+                <div className="text-[11px] text-slate-500">
+                  {category.subCategories?.length
+                    ? category.subCategories.join(' · ')
+                    : 'No subcategories'}
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => onToggleActive(category._id, !category.active)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                    category.active
+                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                      : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                  }`}
+                >
+                  {category.active ? 'Active' : 'Paused'}
+                </button>
+                <button
+                  onClick={() => onDelete(category)}
+                  className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+                  title="Delete category"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ==================== 4. BRANCHES MANAGER TAB ====================
 export function AdminBranchesTab({ branches, onCreate, onToggleActive, onDelete }) {
   const [form, setForm] = useState({
     name: '',
     city: 'Dhaka',
     address: '',
-    phone: '09678-002003',
-    hours: '10:00 AM – 8:30 PM',
+    phone: '+880 1838-703850',
+    hours: '10AM - 8PM (Sat - Thu)',
     badge: 'New Branch',
     servicesText: 'PC Assembly Lab, Express Pickup, Warranty Support',
   });
@@ -393,8 +593,8 @@ export function AdminBranchesTab({ branches, onCreate, onToggleActive, onDelete 
       name: '',
       city: 'Dhaka',
       address: '',
-      phone: '09678-002003',
-      hours: '10:00 AM – 8:30 PM',
+      phone: '+880 1838-703850',
+      hours: '10AM - 8PM (Sat - Thu)',
       badge: 'New Branch',
       servicesText: 'PC Assembly Lab, Express Pickup, Warranty Support',
     });

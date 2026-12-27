@@ -17,6 +17,7 @@ import api from '../api/client';
 import ProductCard from '../components/ProductCard';
 import SEO from '../components/SEO';
 import { ALL_CATEGORIES } from '../utils/categories';
+import { useApp } from '../context/AppContext';
 
 const HERO_SLIDES = [
   {
@@ -61,6 +62,7 @@ const BRANDS = [
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const { categories = ALL_CATEGORIES } = useApp();
   const [slide, setSlide] = useState(0);
   const [featured, setFeatured] = useState([]);
   const [flashDeals, setFlashDeals] = useState([]);
@@ -129,9 +131,17 @@ export default function HomePage() {
       logo: `${siteUrl}/logo-business-story-bd.png`,
       contactPoint: {
         '@type': 'ContactPoint',
-        telephone: '+8809678002003',
+        telephone: '+8801838703850',
+        email: 'businessstorybd@gmail.com',
         contactType: 'customer service',
         areaServed: 'BD',
+      },
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'House No# 57/58, Road No# 03, Block# A, Mirpur-06',
+        addressLocality: 'Dhaka',
+        postalCode: '1216',
+        addressCountry: 'BD',
       },
     },
     {
@@ -331,7 +341,7 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E8502A] mb-1">
-              All {ALL_CATEGORIES.length} Departments
+              All {categories.length} Departments
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
               Shop by category
@@ -346,7 +356,7 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-3.5">
-          {ALL_CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const count = catCounts[cat.name] || 0;
             return (
               <Link

@@ -39,11 +39,11 @@ export default function Footer() {
           </p>
           <div className="flex flex-wrap gap-2.5">
             <a
-              href="tel:09678002003"
+              href="tel:+8801838703850"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-white transition"
             >
               <PhoneCall className="w-3.5 h-3.5 text-[#E8502A]" />
-              09678-002003
+              +880 1838-703850
             </a>
             <Link
               to="/branches"
@@ -95,12 +95,13 @@ export default function Footer() {
           <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-white mb-4">Visit &amp; Contact</h3>
           <div className="text-[13px] space-y-1.5 leading-relaxed">
             <p className="text-slate-300 font-medium">Business Story BD</p>
-            <p>Multiplan Center, New Elephant Road, Dhaka 1205, Bangladesh.</p>
+            <p>House No# 57/58, Road No# 03, Block# A, Mirpur-06, Dhaka-1216, Bangladesh</p>
             <p>
-              <a href="mailto:support@businessstorybd.com" className="hover:text-white transition">
-                support@businessstorybd.com
+              <a href="mailto:businessstorybd@gmail.com" className="hover:text-white transition">
+                businessstorybd@gmail.com
               </a>
             </p>
+            <p>10AM - 8PM (Sat - Thu)</p>
             <a
               href="https://businessstorybd.com/"
               target="_blank"

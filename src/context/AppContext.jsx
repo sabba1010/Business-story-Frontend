@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import api from '../api/client';
+import { ALL_CATEGORIES, mergeCategories } from '../utils/categories';
 
 const AppContext = createContext(null);
 
@@ -19,6 +20,7 @@ export function AppProvider({ children }) {
   const [cart, setCart] = useState(() => safeParse('tp_cart', []));
   const [compareList, setCompareList] = useState(() => safeParse('tp_compare', []));
   const [wishlistIds, setWishlistIds] = useState(() => safeParse('tp_wishlist', []));
+  const [categories, setCategories] = useState(ALL_CATEGORIES);
   const [cartOpen, setCartOpen] = useState(false);
   const [toasts, setToasts] = useState([]);
 
@@ -49,6 +51,17 @@ export function AppProvider({ children }) {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3200);
   }, []);
+
+  const refreshCategories = useCallback(async () => {
+    const response = await api.get('/store/categories');
+    setCategories(mergeCategories(response.data.categories || []));
+  }, []);
+
+  useEffect(() => {
+    refreshCategories().catch(() => {
+      setCategories(ALL_CATEGORIES);
+    });
+  }, [refreshCategories]);
 
   // Rehydrate user profile on load if token exists
   useEffect(() => {
@@ -229,6 +242,8 @@ export function AppProvider({ children }) {
         removeFromCompare,
         clearCompare,
         wishlistIds,
+        categories,
+        refreshCategories,
         toggleWishlist,
         showToast,
       }}

@@ -15,6 +15,7 @@ import {
   Keyboard,
   Gamepad2,
   Watch,
+  Package,
 } from 'lucide-react';
 
 export const ALL_CATEGORIES = [
@@ -222,6 +223,33 @@ export const ALL_CATEGORIES = [
 ];
 
 export const CATEGORY_NAMES = ALL_CATEGORIES.map((c) => c.name);
+
+export function mergeCategories(apiCategories = []) {
+  const apiByName = new Map(
+    apiCategories.map((category) => [String(category.name || '').toLowerCase(), category])
+  );
+  const builtInNames = new Set(ALL_CATEGORIES.map((category) => category.name.toLowerCase()));
+  const builtIn = ALL_CATEGORIES.map((category) => {
+    const apiCategory = apiByName.get(category.name.toLowerCase());
+    return apiCategory
+      ? { ...category, subs: apiCategory.subCategories || category.subs }
+      : category;
+  });
+  const custom = apiCategories
+    .filter((category) => category.name && !builtInNames.has(category.name.toLowerCase()))
+    .map((category) => ({
+      name: category.name,
+      short: category.name,
+      icon: Package,
+      subs: category.subCategories || [],
+      desc: `Browse ${category.name} products`,
+      seoTitle: `${category.name} Price in Bangladesh | Business Story BD`,
+      seoDescription: `Shop ${category.name} products at Business Story BD.`,
+      seoKeywords: [category.name.toLowerCase(), 'business story bd'],
+    }));
+
+  return [...builtIn, ...custom];
+}
 
 export function getCategoryByName(name) {
   return ALL_CATEGORIES.find((c) => c.name.toLowerCase() === String(name || '').toLowerCase());

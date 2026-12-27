@@ -1,9 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { X, Plus, Trash2, Save, Sparkles, Globe, CheckCircle2, AlertCircle } from 'lucide-react';
 import ProductImage from '../ProductImage';
-import { ALL_CATEGORIES, CATEGORY_NAMES, getCategoryByName } from '../../utils/categories';
+import { ALL_CATEGORIES } from '../../utils/categories';
 
-const CATEGORIES = CATEGORY_NAMES;
 const PC_SLOTS = ['', 'cpu', 'cooler', 'motherboard', 'ram', 'storage', 'gpu', 'psu', 'casing', 'monitor', 'keyboard', 'mouse', 'ups'];
 const STATUSES = ['In Stock', 'Pre-Order', 'Out of Stock', 'Up Coming'];
 const ROBOTS_OPTIONS = ['index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow'];
@@ -106,7 +105,7 @@ function buildInitialState(product) {
   };
 }
 
-export default function AdminProductModal({ open, product, onClose, onSave }) {
+export default function AdminProductModal({ open, product, onClose, onSave, categories = ALL_CATEGORIES }) {
   const [form, setForm] = useState(() => buildInitialState(product));
   const [modalTab, setModalTab] = useState('basic');
   const [saving, setSaving] = useState(false);
@@ -396,8 +395,8 @@ export default function AdminProductModal({ open, product, onClose, onSave }) {
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>{c}</option>
+                    {categories.map((category) => (
+                      <option key={category.name} value={category.name}>{category.name}</option>
                     ))}
                   </select>
                 </div>
@@ -411,7 +410,7 @@ export default function AdminProductModal({ open, product, onClose, onSave }) {
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                   />
                   <datalist id="bsbd-subcat-list">
-                    {(getCategoryByName(form.category)?.subs || ALL_CATEGORIES.flatMap((c) => c.subs)).map((sub) => (
+                    {(categories.find((category) => category.name === form.category)?.subs || ALL_CATEGORIES.flatMap((c) => c.subs)).map((sub) => (
                       <option key={sub} value={sub} />
                     ))}
                   </datalist>

@@ -13,6 +13,8 @@ import {
   RefreshCw,
   Plus,
   Headphones,
+  Megaphone,
+  Layers,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import api from '../api/client';
@@ -28,6 +30,8 @@ import {
   AdminCouponsTab,
   AdminBranchesTab,
   AdminPcBuildsTab,
+  AdminAnnouncementsTab,
+  AdminCategoriesTab,
 } from '../components/admin/AdminManagementTabs';
 
 function downloadCsv(filename, rows) {
@@ -55,7 +59,7 @@ function downloadCsv(filename, rows) {
 }
 
 export default function AdminPage() {
-  const { user, showToast } = useApp();
+  const { user, showToast, categories: storefrontCategories, refreshCategories } = useApp();
 
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(false);
@@ -67,6 +71,8 @@ export default function AdminPage() {
   const [feedback, setFeedback] = useState({ questions: [], reviews: [] });
   const [coupons, setCoupons] = useState([]);
   const [branches, setBranches] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
+  const [customCategories, setCustomCategories] = useState([]);
   const [builds, setBuilds] = useState([]);
 
   const [productModal, setProductModal] = useState({ open: false, product: null });
@@ -76,7 +82,7 @@ export default function AdminPage() {
   const loadAllAdminData = useCallback(async () => {
     setLoading(true);
     try {
-      const [anRes, prodRes, ordRes, usrRes, fbRes, cpRes, brRes, bdRes, chRes] = await Promise.all([
+      const [anRes, prodRes, ordRes, usrRes, fbRes, cpRes, brRes, annRes, catRes, bdRes, chRes] = await Promise.all([
         api.get('/admin/analytics'),
         api.get('/products?limit=100'),
         api.get('/orders'),
@@ -84,6 +90,8 @@ export default function AdminPage() {
         api.get('/admin/feedback'),
         api.get('/admin/coupons'),
         api.get('/admin/branches'),
+        api.get('/admin/announcements'),
+        api.get('/admin/categories'),
         api.get('/admin/pc-builds'),
         api.get('/chat/admin/conversations').catch(() => ({ data: { totalUnread: 0 } })),
       ]);
@@ -94,6 +102,8 @@ export default function AdminPage() {
       setFeedback({ questions: fbRes.data.questions || [], reviews: fbRes.data.reviews || [] });
       setCoupons(cpRes.data.coupons || []);
       setBranches(brRes.data.branches || []);
+      setAnnouncements(annRes.data.announcements || []);
+      setCustomCategories(catRes.data.categories || []);
       setBuilds(bdRes.data.builds || []);
       setUnreadChats(chRes.data.totalUnread || 0);
     } catch (err) {
@@ -244,6 +254,64 @@ export default function AdminPage() {
     await loadAllAdminData();
   };
 
+  const handleCreateAnnouncement = async (data) => {
+    try {
+      await api.post('/admin/announcements', data);
+      showToast('Announcement published in the navbar');
+      await loadAllAdminData();
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to publish announcement', 'error');
+    }
+  };
+
+  const handleToggleAnnouncement = async (id, active) => {
+    await api.put(`/admin/announcements/${id}`, { active });
+    showToast(active ? 'Announcement activated' : 'Announcement paused');
+    await loadAllAdminData();
+  };
+
+  const handleDeleteAnnouncement = async (id) => {
+    await api.delete(`/admin/announcements/${id}`);
+    showToast('Announcement deleted');
+    await loadAllAdminData();
+  };
+
+  const handleCreateCategory = async (payload) => {
+    try {
+      await api.post('/admin/categories', payload);
+      await refreshCategories();
+      await loadAllAdminData();
+      showToast(`Category "${payload.name}" created`);
+      return true;
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to create category', 'error');
+      return false;
+    }
+  };
+
+  const handleToggleCategory = async (id, active) => {
+    try {
+      await api.put(`/admin/categories/${id}`, { active });
+      await refreshCategories();
+      await loadAllAdminData();
+      showToast(active ? 'Category is now visible in the store' : 'Category paused');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to update category', 'error');
+    }
+  };
+
+  const handleDeleteCategory = async (category) => {
+    if (!window.confirm(`Delete category "${category.name}"?`)) return;
+    try {
+      await api.delete(`/admin/categories/${category._id}`);
+      await refreshCategories();
+      await loadAllAdminData();
+      showToast('Category deleted');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to delete category', 'error');
+    }
+  };
+
   const handleDeleteBuild = async (id) => {
     await api.delete(`/admin/pc-builds/${id}`);
     showToast('Saved build deleted');
@@ -279,6 +347,8 @@ export default function AdminPage() {
     { id: 'feedback', label: 'Q&A & Reviews', icon: MessageSquare, badge: unansweredCount > 0 ? `${unansweredCount} new` : feedback.questions.length },
     { id: 'coupons', label: 'Offers & Coupons', icon: Tag, badge: coupons.length },
     { id: 'branches', label: 'Store Branches', icon: MapPin, badge: branches.length },
+    { id: 'announcements', label: 'Navbar Announcements', icon: Megaphone, badge: announcements.filter((a) => a.active).length },
+    { id: 'categories', label: 'Product Categories', icon: Layers, badge: customCategories.length },
     { id: 'builds', label: 'Saved PC Builds', icon: Cpu, badge: builds.length },
   ];
 
@@ -498,6 +568,24 @@ export default function AdminPage() {
             />
           )}
 
+          {activeTab === 'announcements' && (
+            <AdminAnnouncementsTab
+              announcements={announcements}
+              onCreate={handleCreateAnnouncement}
+              onToggleActive={handleToggleAnnouncement}
+              onDelete={handleDeleteAnnouncement}
+            />
+          )}
+
+          {activeTab === 'categories' && (
+            <AdminCategoriesTab
+              categories={customCategories}
+              onCreate={handleCreateCategory}
+              onToggleActive={handleToggleCategory}
+              onDelete={handleDeleteCategory}
+            />
+          )}
+
           {activeTab === 'builds' && (
             <AdminPcBuildsTab builds={builds} onDelete={handleDeleteBuild} />
           )}
@@ -508,6 +596,7 @@ export default function AdminPage() {
       <AdminProductModal
         open={productModal.open}
         product={productModal.product}
+        categories={storefrontCategories}
         onClose={() => setProductModal({ open: false, product: null })}
         onSave={handleSaveProduct}
       />

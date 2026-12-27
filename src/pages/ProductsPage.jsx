@@ -13,13 +13,13 @@ import api from '../api/client';
 import ProductCard from '../components/ProductCard';
 import ProductImage from '../components/ProductImage';
 import SEO, { buildCategoryJsonLd, SITE_URL } from '../components/SEO';
-import { ALL_CATEGORIES, getCategoryByName } from '../utils/categories';
+import { ALL_CATEGORIES } from '../utils/categories';
 import { useApp } from '../context/AppContext';
 import { formatBDT, getStatusBadgeClass } from '../utils/format';
 
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { addToCart } = useApp();
+  const { addToCart, categories = ALL_CATEGORIES } = useApp();
 
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, page: 1, pages: 1 });
@@ -199,7 +199,9 @@ export default function ProductsPage() {
     </div>
   );
 
-  const activeCatObj = category ? getCategoryByName(category) : null;
+  const activeCatObj = category
+    ? categories.find((item) => item.name.toLowerCase() === category.toLowerCase())
+    : null;
   const seoParams = new URLSearchParams();
   if (category) seoParams.set('category', category);
   if (subCategory) seoParams.set('subCategory', subCategory);
@@ -298,9 +300,9 @@ export default function ProductsPage() {
                     : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
-                All ({ALL_CATEGORIES.length})
+                All ({categories.length})
               </button>
-              {ALL_CATEGORIES.map((cat) => {
+              {categories.map((cat) => {
                 const active = category.toLowerCase() === cat.name.toLowerCase();
                 return (
                   <button
@@ -325,7 +327,7 @@ export default function ProductsPage() {
               })}
             </div>
 
-            {category && getCategoryByName(category)?.subs?.length > 0 && (
+            {activeCatObj?.subs?.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 dark:border-white/[0.06]">
                 <button
                   onClick={() => updateParam('subCategory', '')}
@@ -337,7 +339,7 @@ export default function ProductsPage() {
                 >
                   All {category}
                 </button>
-                {getCategoryByName(category).subs.map((sub) => (
+                {activeCatObj.subs.map((sub) => (
                   <button
                     key={sub}
                     onClick={() => updateParam('subCategory', sub)}

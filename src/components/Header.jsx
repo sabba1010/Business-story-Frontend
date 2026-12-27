@@ -33,15 +33,15 @@ const PRIMARY_NAV_NAMES = [
   'Networking',
   'Accessories',
 ];
-const PRIMARY_NAV = PRIMARY_NAV_NAMES
-  .map((name) => ALL_CATEGORIES.find((c) => c.name === name))
-  .filter(Boolean);
-
 export default function Header() {
-  const { theme, toggleTheme, cartCount, setCartOpen, compareList, user } = useApp();
+  const { theme, toggleTheme, cartCount, setCartOpen, compareList, user, categories = ALL_CATEGORIES } = useApp();
   const navigate = useNavigate();
+  const primaryNav = PRIMARY_NAV_NAMES
+    .map((name) => categories.find((category) => category.name === name))
+    .filter(Boolean);
 
   const [query, setQuery] = useState('');
+  const [announcements, setAnnouncements] = useState([]);
   const [suggestions, setSuggestions] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -54,6 +54,13 @@ export default function Header() {
     const onScroll = () => setScrolled(window.scrollY > 12);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    api
+      .get('/store/announcements')
+      .then((res) => setAnnouncements(res.data.announcements || []))
+      .catch(() => setAnnouncements([]));
   }, []);
 
   useEffect(() => {
@@ -100,16 +107,35 @@ export default function Header() {
       {/* Ultra-slim executive utility strip */}
       <div className="bg-[#05080F] text-slate-400 border-b border-white/[0.06] hidden md:block">
         <div className="max-w-7xl mx-auto px-5 h-8 flex items-center justify-between text-[11px] font-medium">
-          <div className="flex items-center gap-3">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span>
-              Official Warranty &amp; Nationwide Delivery across Bangladesh
-            </span>
+          <div className="flex items-center gap-3 min-w-0 flex-1 mr-6">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+            {announcements.length > 0 ? (
+              <div className="flex items-center gap-4 overflow-hidden whitespace-nowrap">
+                {announcements.map((item) =>
+                  item.link ? (
+                    <a
+                      key={item._id}
+                      href={item.link}
+                      className="text-slate-300 hover:text-[#EF4A23] truncate transition"
+                    >
+                      {item.text}
+                    </a>
+                  ) : (
+                    <span key={item._id} className="text-slate-300 truncate">
+                      {item.text}
+                    </span>
+                  )
+                )}
+              </div>
+            ) : (
+              <span>Official Warranty &amp; Nationwide Delivery across Bangladesh</span>
+            )}
           </div>
           <div className="flex items-center gap-5">
-            <a href="tel:09678002003" className="hover:text-white transition">
-              09678-002003
+            <a href="tel:+8801838703850" className="hover:text-white transition">
+              +880 1838-703850
             </a>
+            <span>10AM - 8PM (Sat - Thu)</span>
             <Link to="/offers" className="hover:text-white transition">
               Offers
             </Link>
@@ -312,7 +338,7 @@ export default function Header() {
                 }`}
               >
                 <div className="w-[820px] max-w-[92vw] bg-white dark:bg-[#0B111C] rounded-3xl shadow-2xl shadow-slate-950/15 dark:shadow-black/60 border border-slate-200/80 dark:border-white/10 p-5 grid grid-cols-4 gap-2 max-h-[75vh] overflow-y-auto">
-                  {ALL_CATEGORIES.map((cat) => (
+                  {categories.map((cat) => (
                     <div key={cat.name} className="p-2.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-white/[0.04] transition">
                       <Link
                         to={`/products?category=${encodeURIComponent(cat.name)}`}
@@ -351,7 +377,7 @@ export default function Header() {
 
             {/* Primary Category Links (NO overflow clipping!) */}
             <ul className="flex items-center gap-0.5">
-              {PRIMARY_NAV.map((cat, idx) => (
+              {primaryNav.map((cat, idx) => (
                 <li
                   key={cat.name}
                   className={`relative group shrink-0 ${idx >= 6 ? 'hidden xl:block' : ''}`}
@@ -409,10 +435,10 @@ export default function Header() {
       {mobileMenuOpen && (
         <div className="lg:hidden bg-white dark:bg-[#0B111C] border-b border-slate-200 dark:border-white/10 px-5 py-4 space-y-3 shadow-2xl max-h-[75vh] overflow-y-auto">
           <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
-            All Categories ({ALL_CATEGORIES.length})
+            All Categories ({categories.length})
           </div>
           <div className="grid grid-cols-2 gap-2">
-            {ALL_CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <Link
                 key={cat.name}
                 to={`/products?category=${encodeURIComponent(cat.name)}`}
