@@ -22,6 +22,7 @@ export default function ProductImage({ src, alt, className = '', category = '' }
       src={src}
       alt={alt}
       loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
       className={className}
     />

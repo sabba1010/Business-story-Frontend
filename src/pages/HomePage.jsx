@@ -181,6 +181,8 @@ export default function HomePage() {
           <img
             src={currentHero.image}
             alt={t(currentHero.title)}
+            fetchPriority="high"
+            decoding="async"
             className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
               slide === 0 ? 'opacity-55 object-right' : 'opacity-35'
             }`}
