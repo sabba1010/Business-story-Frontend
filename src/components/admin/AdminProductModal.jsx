@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { X, Plus, Trash2, Save, Sparkles, Globe, CheckCircle2, AlertCircle, Upload } from 'lucide-react';
 import ProductImage from '../ProductImage';
+import api from '../../api/client';
 import { ALL_CATEGORIES } from '../../utils/categories';
 import { useApp } from '../../context/AppContext';
 
@@ -462,6 +463,24 @@ export default function AdminProductModal({ open, product, onClose, onSave, cate
           mpn: form.seo.mpn.trim(),
         },
       };
+
+      const savedImages = [];
+      for (const image of payload.images) {
+        if (!image.startsWith('data:image/jpeg;base64,')) {
+          savedImages.push(image);
+          continue;
+        }
+
+        try {
+          const response = await api.post('/images', { dataUrl: image });
+          if (!response.data?.url) throw new Error('Image upload returned no URL.');
+          savedImages.push(new URL(response.data.url, api.defaults.baseURL).href);
+        } catch (error) {
+          showToast(error.response?.data?.message || error.message || 'Failed to upload product image.', 'error');
+          return;
+        }
+      }
+      payload.images = savedImages;
 
       await onSave(payload, product?._id);
       onClose();
